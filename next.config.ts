@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "ahealthplace.com", // ✅ Your image domain
+        pathname: "/**",              // ✅ Allow all image paths
+      },
+    ],
+  },
 };
 
 export default nextConfig;
