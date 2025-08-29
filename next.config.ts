@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "ahealthplace.com", // ✅ Your image domain
-        pathname: "/**",              // ✅ Allow all image paths
+        hostname: "ahealthplace.com",
+        port: "",
+        pathname: "/**",
       },
     ],
   },
