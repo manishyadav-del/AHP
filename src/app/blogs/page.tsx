@@ -7,14 +7,14 @@ import Breadcrumbs from '@/component/Breadcrumbs';
 
 // Interface for a blog post
 interface BlogPost {
-  id: number;
-  image: string;
-  category: string;
-  title: string;
-  description: string;
-  author: string;
-  date: string;
-  comments: number;
+  blog_id: number;
+  blog_feature_image: string;
+  category_name: string;
+  blog_title: string;
+  blog_slug: string;
+  formatted_blog_date: string;
+  comments_count: number;
+  status: number; // Updated to match the database type
 }
 
 const BlogsPage: React.FC = () => {
@@ -30,69 +30,16 @@ const BlogsPage: React.FC = () => {
       setIsLoading(true);
       setError(null);
       try {
-        // Here you would replace this with your actual fetch request
-        // const response = await fetch('/api/blogs');
-        // const data = await response.json();
-        // setBlogs(data);
-
-        // Placeholder for a real API call.
-        const mockData: BlogPost[] = [
-          {
-            id: 1,
-            image: "/https://placehold.co/400x250/64748B/FFFFFF?text=Men's+Health",
-            category: "MEN'S HEALTH",
-            title: "Men's Health Unlocked: A Step-by-Step Guide to Lasting Wellness",
-            description: "For generations, the image of a strong man was often a stoic one—toughing it out, ignoring pain, and pushing through...",
-            author: "A HEALTH PLACE",
-            date: "JUNE 20, 2025",
-            comments: 0
-          },
-          {
-            id: 2,
-            image: "/https://placehold.co/400x250/64748B/FFFFFF?text=Modern+Health",
-            category: "MODERN HEALTH",
-            title: "The Future of Wellness: Insights into Modern Health Trends",
-            description: "The landscape of health and wellness is undergoing a dramatic transformation, moving from a reactive, one-size-fits-all model to a proactive...",
-            author: "A HEALTH PLACE",
-            date: "JUNE 18, 2025",
-            comments: 0
-          },
-          {
-            id: 3,
-            image: "/https-placehold.co/400x250/64748B/FFFFFF?text=Health+%26+Wellness",
-            category: "HEALTH & WELLNESS",
-            title: "The Holistic You: A Complete Guide to Mind-Body Well-being",
-            description: "In a world that often treats our health as a collection of separate parts—a problem with the heart here, a...",
-            author: "A HEALTH PLACE",
-            date: "JUNE 13, 2025",
-            comments: 0
-          },
-          {
-            id: 4,
-            image: "/https://placehold.co/400x250/64748B/FFFFFF?text=Women's+Wellness",
-            category: "WOMEN'S WELLNESS",
-            title: "Empowering Women: Your Guide to a Healthier and Happier Life",
-            description: "This blog post focuses on the unique health needs and wellness strategies for women of all ages...",
-            author: "A HEALTH PLACE",
-            date: "JUNE 10, 2025",
-            comments: 0
-          },
-          {
-            id: 5,
-            image: "/https://placehold.co/400x250/64748B/FFFFFF?text=Mental+Health",
-            category: "MENTAL HEALTH",
-            title: "Finding Your Balance: The Importance of Mental Well-being",
-            description: "A deep dive into strategies for managing stress, anxiety, and fostering a positive mental outlook...",
-            author: "A HEALTH PLACE",
-            date: "JUNE 05, 2025",
-            comments: 0
-          },
-        ];
-
-        // Simulate a network delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const response = await fetch('/api/blogs');
+        if (!response.ok) {
+          throw new Error('Failed to fetch blog posts.');
+        }
+        const data: BlogPost[] = await response.json();
         
-        setBlogs(mockData);
+        // Log the fetched data to confirm it's correct
+        console.log("Fetched blogs:", data);
+
+        setBlogs(data);
       } catch (err) {
         console.error("Failed to fetch blog posts:", err);
         setError("Failed to load blog posts. Please try again.");
@@ -108,7 +55,7 @@ const BlogsPage: React.FC = () => {
     if (selectedCategory === 'All') {
       setFilteredBlogs(blogs);
     } else {
-      setFilteredBlogs(blogs.filter(blog => blog.category === selectedCategory));
+      setFilteredBlogs(blogs.filter(blog => blog.category_name === selectedCategory));
     }
   }, [blogs, selectedCategory]);
 
@@ -117,7 +64,7 @@ const BlogsPage: React.FC = () => {
     { name: 'Blogs', href: '/blogs' },
   ];
 
-  const categories = ['All', ...new Set(blogs.map(blog => blog.category))];
+  const categories = ['All', ...new Set(blogs.map(blog => blog.category_name))];
 
   return (
     <div className="bg-gray-50 min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
@@ -156,14 +103,16 @@ const BlogsPage: React.FC = () => {
               <div className="text-center text-gray-500">Loading blogs...</div>
             ) : error ? (
               <div className="text-center text-red-500">{error}</div>
+            ) : filteredBlogs.length === 0 ? (
+              <div className="text-center text-gray-500">No blogs found.</div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredBlogs.map((blog) => (
-                  <div key={blog.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
-                    <Link href={`/blogs/${blog.id}`} className="block">
+                  <div key={blog.blog_id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
+                    <Link href={`/blogs/${blog.blog_slug}`} className="block">
                       <Image
-                        src={blog.image}
-                        alt={blog.title}
+                        src={blog.blog_feature_image}
+                        alt={blog.blog_title}
                         width={400}
                         height={250}
                         className="w-full h-48 object-cover rounded-t-xl"
@@ -171,11 +120,13 @@ const BlogsPage: React.FC = () => {
                     </Link>
                     <div className="p-6 flex flex-col justify-between">
                       <div>
-                        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{blog.category}</p>
-                        <Link href={`/blogs/${blog.id}`} className="block">
-                          <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-blue-600 transition-colors">{blog.title}</h3>
+                        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2">{blog.category_name}</p>
+                        <Link href={`/blogs/${blog.blog_slug}`} className="block">
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-blue-600 transition-colors">{blog.blog_title}</h3>
                         </Link>
-                        <p className="mt-4 text-sm text-gray-600 line-clamp-3">{blog.description}</p>
+                        <p className="mt-4 text-sm text-gray-600 line-clamp-3">
+                          {/* Note: Description is not in your current data, so this will be empty or you need to add it to the query */}
+                        </p>
                       </div>
                       <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-gray-500 space-y-2 sm:space-y-0">
                         <div className="flex items-center space-x-2">
@@ -183,16 +134,16 @@ const BlogsPage: React.FC = () => {
                             <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                             </svg>
-                            BY {blog.author}
+                            BY A HEALTH PLACE
                           </span>
                           <span className="flex items-center">
                             <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                               <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
                             </svg>
-                            {blog.date}
+                            {blog.formatted_blog_date}
                           </span>
                         </div>
-                        <Link href={`/blogs/${blog.id}`} className="inline-block px-4 py-2 text-sm font-semibold text-white bg-gray-800 rounded-md hover:bg-gray-700 transition-colors">
+                        <Link href={`/blogs/${blog.blog_slug}`} className="inline-block px-4 py-2 text-sm font-semibold text-white bg-gray-800 rounded-md hover:bg-gray-700 transition-colors">
                           READ MORE
                         </Link>
                       </div>
@@ -202,12 +153,6 @@ const BlogsPage: React.FC = () => {
               </div>
             )}
           </section>
-
-          <div className="mt-12 text-sm text-gray-500 text-center">
-            <p>
-              Published By : DO IT FOR ME LLC : 30 N Gould St, #24999, Sheridan, WY 82801
-            </p>
-          </div>
         </main>
       </div>
     </div>

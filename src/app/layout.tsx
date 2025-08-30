@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+// Import the Header and Footer components
 import Header from "@/common/header";
+
+// Import the Redux provider
+import { ReduxProvider } from "@/redux/provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,13 +33,19 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* Add the Header component */}
-        <Header />
-        <main className="min-h-screen">
-          {children}
-        </main>
+        <ReduxProvider>
+          {/* Add the Header component */}
+          <Header />
+          
+          {/* The 'children' prop renders the content of the current page */}
+          <main className="min-h-screen">
+            {children}
+          </main>
+
+          {/* Add the Footer component */}
+          {/* <Footer /> */}
+        </ReduxProvider>
       </body>
     </html>
   );
 }
-
