@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Breadcrumbs from '@/component/Breadcrumbs';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 // Interface for a blog post
 interface BlogPost {

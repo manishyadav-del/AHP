@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import Breadcrumbs from '@/component/Breadcrumbs'; // Assuming the Breadcrumbs component is in a 'components' folder
+import Breadcrumbs from '@/components/Breadcrumbs'; // Assuming the Breadcrumbs component is in a 'components' folder
 import { usePathname } from 'next/navigation';
 
 interface Blog {

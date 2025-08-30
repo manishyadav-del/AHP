@@ -1,5 +1,5 @@
 import React from 'react';
-import Breadcrumbs from '@/component/Breadcrumbs'; // Assuming the component is in the same directory
+import Breadcrumbs from '@/components/Breadcrumbs'; // Assuming the component is in the same directory
 
 const TermsAndConditionsPage: React.FC = () => {
   const breadcrumbs = [

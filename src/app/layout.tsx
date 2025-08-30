@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Footer from "@/common/footer";
+import CookieConsent from "@/components/CookieConsent";
 
 // Import the Header and Footer components
 import Header from "@/common/header";
@@ -43,7 +45,8 @@ export default function RootLayout({
           </main>
 
           {/* Add the Footer component */}
-          {/* <Footer /> */}
+          <Footer />
+          <CookieConsent/>
         </ReduxProvider>
       </body>
     </html>
