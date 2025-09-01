@@ -36,7 +36,7 @@ const CookieConsent = () => {
           Ok
         </button>
         <Link
-          href="/publication"
+          href="/"
           className="bg-lime-400 hover:bg-blue-600 text-white px-3 py-1 rounded transition"
         >
           Privacy policy

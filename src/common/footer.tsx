@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('');
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async(e: React.FormEvent) => {
     e.preventDefault();
 
     if (!email || !email.includes('@')) {
@@ -16,11 +16,35 @@ const Footer: React.FC = () => {
       return;
     }
 
-    // TODO: Send email to your API/backend here
-    console.log('Subscribed email:', email);
+    try{
+      const res = await fetch('api/subscribe',{
+        method: 'POST',
+        headers : {
+          'Content-Type' : 'application/json',
+        },
+        body: JSON.stringify({email})
+      });
+      const data = await res.json();
 
-    setStatus('Thanks for subscribing!');
-    setEmail('');
+      if(res.ok){
+        setStatus('Thank for subscribing!');
+        setEmail('');
+
+        setTimeout(() => {
+          setStatus('');
+        },3000)
+      }else {
+        setStatus( 'already subscrbe');  
+
+        setTimeout(() => {
+          setStatus('');
+        },3000)
+      }
+    } catch(err){
+      setStatus('Network error. Please try again')
+    }
+
+ 
   };
   return (
     <footer className="bg-black text-white py-12 px-6">
