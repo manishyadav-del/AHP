@@ -5,7 +5,8 @@ export async function GET(
   request: Request,
   context: { params: { slug: string } }
 ) {
-  const { slug } = context.params;
+  const { slug } = await context.params;
+
 
   try {
     console.log(`Fetching blog with slug: ${slug}`);

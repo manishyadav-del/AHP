@@ -21,48 +21,60 @@ interface Blog {
 
 // ✅ Helper function to calculate reading time
 function calculateReadingTime(htmlContent: string): number {
-    const text = htmlContent.replace(/<[^>]*>/g, ''); // Remove HTML tags
+    const text = htmlContent.replace(/<[^>]*>/g, '');
     const wordCount = text.trim().split(/\s+/).length;
     const wordsPerMinute = 225;
     return Math.ceil(wordCount / wordsPerMinute);
 }
 
 const BlogPostPage = () => {
-    const { slug } = useParams();  // Using useParams to get slug in Next.js 15
+    const { slug } = useParams();
     const [blog, setBlog] = useState<Blog | null>(null);
+    const [recommendedBlogs, setRecommendedBlogs] = useState<Blog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    // Fetch main blog
     useEffect(() => {
         const fetchBlog = async () => {
             setIsLoading(true);
-            setError(null);  // Reset error state on each fetch attempt
+            setError(null);
             try {
                 const response = await fetch(`/api/blogs/${slug}`);
-
-
-                // Log the response status and URL for debugging
-                console.log('API Response:', response.status, response.statusText);
-
-                if (!response.ok) {
-                    // If response is not ok, throw an error
-                    throw new Error(`Failed to fetch blog post, status: ${response.status}`);
-                }
-
+                if (!response.ok) throw new Error('Failed to fetch blog');
                 const data: Blog = await response.json();
-                setBlog(data);  // Set the blog data in state
+                setBlog(data);
             } catch (error) {
-                console.error('Error fetching blog post:', error);
-                setError('Failed to fetch blog post');  // Set error message in state
+                setError('Failed to fetch blog post');
             } finally {
-                setIsLoading(false);  // Stop loading spinner
+                setIsLoading(false);
             }
         };
 
-        if (slug) {
-            fetchBlog();  // Fetch blog post when slug is available
-        }
-    }, [slug]);  // Re-fetch when slug changes
+        if (slug) fetchBlog();
+    }, [slug]);
+
+    // Fetch recommended blogs
+    useEffect(() => {
+        const fetchRecommended = async () => {
+            try {
+                const res = await fetch('/api/blogs');
+                const allBlogs: Blog[] = await res.json();
+                const filtered = allBlogs
+                    .filter(
+                        (item) =>
+                            item.blog_slug !== slug &&
+                            item.category_name === blog?.category_name
+                    )
+                    .slice(0, 4);
+                setRecommendedBlogs(filtered);
+            } catch (e) {
+                console.warn('Failed to fetch recommended blogs');
+            }
+        };
+
+        if (blog) fetchRecommended();
+    }, [blog, slug]);
 
     if (isLoading) {
         return <div className="flex items-center justify-center min-h-screen text-gray-600">Loading...</div>;
@@ -76,9 +88,8 @@ const BlogPostPage = () => {
         return <div className="flex items-center justify-center min-h-screen text-gray-600">Blog post not found.</div>;
     }
 
-
-    // ✅ Calculate dynamic reading time
     const readingTime = calculateReadingTime(blog.blog_content);
+
     const breadcrumbs = [
         { name: 'Home', href: '/' },
         { name: 'Blogs', href: '/blogs' },
@@ -89,48 +100,100 @@ const BlogPostPage = () => {
         <div className="bg-gray-50 py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
             <div className="container mx-auto max-w-[1400px] bg-white rounded-lg shadow-md p-8 md:p-12">
                 <div className="flex flex-col lg:flex-row gap-8">
-                    {/* Main Content Area */}
-                    <div className="flex-1">
-                        {/* Breadcrumb Trail */}
+                    {/* Main Blog Content (2/3) */}
+                    <div className="w-full lg:w-2/3">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
 
-                        {/* Title Section */}
                         <div className="mb-6">
                             <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_title}</h1>
-                            <div className="flex items-center text-gray-500 text-sm">
-                                by
-                                <span className="mx-2 mr-2 text-blue-400"> A Health Place</span> -
-                                {/* <span className="mx-2">{blog.blog_date}</span> | */}
-                                <span className="mx-2">{new Date(blog.blog_date).toLocaleDateString('en-US', {
-                                    month: 'long',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                })}</span>
-                                <span className="font-bold">in {blog.blog_slug} </span>
+                            <div className="flex flex-wrap items-center text-gray-500 text-sm">
+                                by <span className="mx-2 text-blue-400">A Health Place</span> -
+                                <span className="mx-2">
+                                    {new Date(blog.blog_date).toLocaleDateString('en-US', {
+                                        month: 'long',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    })}
+                                </span>
+                                <span className="font-bold">in {blog.blog_slug}</span>
                                 <span className="ml-2">
                                     Reading Time: {readingTime} min{readingTime > 1 ? 's' : ''} read
                                 </span>
-                                {/* <Link href="#" className="ml-2">0 Comments</Link> */}
                             </div>
                         </div>
 
-                        {/* Featured Image */}
                         <div className="mb-6">
                             <Image
                                 src={blog.blog_feature_image}
                                 alt={blog.blog_title}
                                 width={800}
                                 height={400}
-                                className="w-{80px} h-auto rounded-lg shadow-lg"
+                                className="w-full h-auto rounded-lg shadow-lg"
                                 onError={(e) => {
-                                    e.currentTarget.src = 'https://placehold.co/1200x800/E5E7EB/4B5563?text=Image+Not+Found';
+                                    e.currentTarget.src =
+                                        'https://placehold.co/1200x800/E5E7EB/4B5563?text=Image+Not+Found';
                                 }}
                             />
                         </div>
 
-                        {/* Blog Content */}
-                        <div className="prose max-w-none text-gray-800 leading-relaxed" dangerouslySetInnerHTML={{ __html: blog.blog_content }}></div>
+                        <div
+                            className="prose max-w-none text-gray-800 leading-relaxed"
+                            dangerouslySetInnerHTML={{ __html: blog.blog_content }}
+                        />
                     </div>
+
+                    {/* Sidebar: Recommended (1/3) */}
+                    <aside className="w-full lg:w-1/3 space-y-6">
+
+                        {/* 👉 Ad Section */}
+                        <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-2">
+                            <h2 className="text-sm font-semibold text-gray-700 mb-3">Advertisement</h2>
+                            {/* Replace the below div with a real ad/image/script */}
+                            <div className="w-full h-40 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-sm">
+                                Your Ad Here
+                            </div>
+                        </div>
+                        <div className="bg-gray-100 p-4 rounded-lg shadow-sm mt-8">
+                            <h2 className="text-xl font-semibold text-gray-800 mb-4">Recommended</h2>
+                            <ul className="space-y-4">
+                                {recommendedBlogs.length === 0 ? (
+                                    <li className="text-gray-500 text-sm">No recommended blogs found.</li>
+                                ) : (
+                                    recommendedBlogs.slice(0, 3).map((post) => (
+                                        <li key={post.blog_id}>
+                                            <Link href={`/blogs/${post.blog_slug}`} className="flex items-start space-x-4 group">
+                                                <div className="flex-shrink-0">
+                                                    <Image
+                                                        src={post.blog_feature_image}
+                                                        alt={post.blog_title}
+                                                        width={60}
+                                                        height={60}
+                                                        className="rounded-md object-cover w-[60px] h-[60px] transition-transform group-hover:scale-105"
+                                                        onError={(e) => {
+                                                            e.currentTarget.src =
+                                                                'https://placehold.co/60x60/E5E7EB/4B5563?text=NA';
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                                                        {post.blog_title}
+                                                    </h3>
+                                                    <p className="text-xs text-gray-500 mt-1">
+                                                        {new Date(post.blog_date).toLocaleDateString('en-US', {
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                            year: 'numeric',
+                                                        })}
+                                                    </p>
+                                                </div>
+                                            </Link>
+                                        </li>
+                                    ))
+                                )}
+                            </ul>
+                        </div>
+                    </aside>
                 </div>
             </div>
         </div>

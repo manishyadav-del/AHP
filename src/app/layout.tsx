@@ -25,11 +25,15 @@ export const metadata: Metadata = {
   description: "A free to use service for all your health information needs.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
-}>) {
+}>)
+ {
+
+
+   await new Promise((resolve) => setTimeout(resolve, 1000));
   return (
     <html lang="en">
       <body
