@@ -135,7 +135,7 @@ const AboutUsPage: React.FC = () => {
                           href={`/blogs/${blog.blog_slug}`}
                           className="block"
                         >
-                          <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-blue-600 transition-colors">
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-[#4ccbc4] transition-colors">
                             {blog.blog_title}
                           </h3>
                         </Link>
@@ -154,7 +154,7 @@ const AboutUsPage: React.FC = () => {
                         </div>
                         <Link
                           href={`/blogs/${blog.blog_slug}`}
-                          className="inline-block px-3 py-2 text-sm font-semibold text-white bg-gray-800 rounded-md hover:bg-gray-700 transition-colors"
+                          className="inline-block px-3 py-2 text-sm font-semibold text-white bg-[#4ccbc4] rounded-md hover:bg-gray-700 transition-colors"
                         >
                           READ MORE
                         </Link>

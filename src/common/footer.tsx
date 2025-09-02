@@ -72,19 +72,19 @@ const Footer: React.FC = () => {
 
             {/* Social Media */}
             <div>
-              <h3 className="text-lg font-semibold mb-2 text-blue-400">Follow us</h3>
+              <h3 className="text-lg font-semibold mb-2 text-[#4ccbc4]">Follow us</h3>
               <div className="flex space-x-4">
                 <a href="https://www.facebook.com/ahealthplace" aria-label="Facebook"
-                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-blue-700 group">
+                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-[#4ccbc4] group">
                   <Facebook size={20} className="text-white group-hover:text-white transition duration-300" /></a>
                 <a href="https://www.linkedin.com/company/a-health-place/" aria-label="LinkedIn"
-                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-blue-700 group">
+                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-[#4ccbc4] group">
                   <Linkedin size={20} className="text-white group-hover:text-white transition duration-300" /></a>
                 <a href="https://www.instagram.com/ahealthplace/" aria-label="Instagram"
-                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-blue-700 group">
+                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-[#4ccbc4] group">
                   <Instagram size={20} className="text-white group-hover:text-white transition duration-300" /></a>
                 <a href="https://www.youtube.com/@ahealthplace" aria-label="YouTube"
-                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-blue-700 group">
+                  className="bg-gray-800 p-2 rounded duration-300 hover:bg-[#4ccbc4] group">
                   <Youtube size={20} className="text-white group-hover:text-white transition duration-300" /></a>
               </div>
             </div>
@@ -107,12 +107,12 @@ const Footer: React.FC = () => {
           {/* Recent Posts */}
           <div >
             <ul className="flex flex-col gap-2 text-gray-400">
-              <h1 className="mb-2">Contact</h1>
+              <h1 className="mb-2 font-bold">Contact</h1>
               <li className="mt-1 mb-2">
                 <p >Send us an email async function 
                   <br />
                 </p>
-                <a href="#" className="text-gray-400 hover:text-green-300 transition">ahealthplace@gmail.com</a>
+                <a href="#" className="text-gray-400 hover:text-[#4ccbc4] transition">ahealthplace@gmail.com</a>
               </li>
             </ul>
 
@@ -120,13 +120,13 @@ const Footer: React.FC = () => {
               <input
                 type="email"
                 placeholder="Enter your email address"
-                className="font-stretch-50% w-full px-3 py-2 bg-gray-700 text-white text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="font-stretch-50% w-full px-3 py-2 bg-gray-700 text-white text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-[#4ccbc4]"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
              <div className="flex justify-center mb-2">
-               <div className="group inline-block rounded-full justify-center bg-green-500 transition duration-300 hover:bg-blue-500">
+               <div className="group inline-block rounded-full justify-center bg-[#4ccbc4] transition duration-300 hover:bg-blue-500">
                 <button
                   type="submit"
                   className="px-6 py-2 text-white text-sm font-medium focus:outline-none"

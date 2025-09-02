@@ -81,8 +81,9 @@ const ContactUsPage: React.FC = () => {
 
     fetchMagazines();
   }, []);
-  // The empty dependency array ensures this effect runs only once on mount
 
+  
+  // The empty dependency array ensures this effect runs only once on mount
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -141,15 +142,15 @@ const ContactUsPage: React.FC = () => {
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <div className="mb-8">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight">Contact Us</h1>
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#4ccbc4] leading-tight">Contact Us</h1>
           </div>
 
           <p className="text-gray-600 leading-relaxed text-base sm:text-md mb-6">
             We want to hear from you! If you have any questions or feedback, just use the form below. Your thoughts matter to us, so please get in touch!
           </p>
           <div className="text-gray-600 mb-8">
-            <p className="mb-2"><strong className="font-semibold text-gray-900 text-lg">Email:</strong> <a href="mailto:info@ahealthplace.com" className="text-blue-400 hover:text-gray-600 hover:underline transition-colors ml-1">info@ahealthplace.com</a></p>
-            <p><strong className="font-semibold text-gray-900 text-lg">Phone:</strong> <a href="tel:+17863712232" className='text-blue-400 hover:text-gray-600 transition-colors ml-1'>+1-786-371-2232</a></p>
+            <p className="mb-2"><strong className="font-semibold text-gray-900 text-lg">Email:</strong> <a href="mailto:info@ahealthplace.com" className="text-[#4ccbc4] hover:text-gray-600 hover:underline transition-colors ml-1">info@ahealthplace.com</a></p>
+            <p><strong className="font-semibold text-gray-900 text-lg">Phone:</strong> <a href="tel:+17863712232" className='text-[#4ccbc4] hover:text-gray-600 transition-colors ml-1'>+1-786-371-2232</a></p>
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -196,7 +197,7 @@ const ContactUsPage: React.FC = () => {
             <div className="text-center mt-2">
               <button
                 type="submit"
-                className="w-full max-w-sm px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold text-lg rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2"
+                className="w-full max-w-sm px-8 py-4 bg-gradient-to-r from-[#4ccbc4] to-[#4ccbc4] text-white font-bold text-lg rounded-full shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-offset-2"
               >
                 SUBMIT
               </button>
@@ -220,6 +221,8 @@ const ContactUsPage: React.FC = () => {
 
           <hr className="my-8 border-gray-200" />
 
+          
+          {/* reacte post */}
           <div>
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Recent Posts</h2>
             {isLoading ? (
@@ -241,7 +244,7 @@ const ContactUsPage: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{post.blog_title}</h3>
+                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors">{post.blog_title}</h3>
 
                         
                         <div className='flex items-center text-xs text-gray-500 mt-1'>

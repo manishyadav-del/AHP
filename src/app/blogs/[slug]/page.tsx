@@ -105,9 +105,9 @@ const BlogPostPage = () => {
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
 
                         <div className="mb-6">
-                            <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_title}</h1>
+                            <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_slug}</h1>
                             <div className="flex flex-wrap items-center text-gray-500 text-sm">
-                                by <span className="mx-2 text-blue-400">A Health Place</span> -
+                                by <span className="mx-2 text-[#4ccbc4]"><a href="https://ahealthplace.com/author/ahealthplace">{blog.blog_title}</a></span> -
                                 <span className="mx-2">
                                     {new Date(blog.blog_date).toLocaleDateString('en-US', {
                                         month: 'long',
@@ -144,7 +144,7 @@ const BlogPostPage = () => {
 
                     {/* Sidebar: Recommended (1/3) */}
                     <aside className="w-full lg:w-1/3 space-y-6">
-
+                                
                         {/* 👉 Ad Section */}
                         <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-2">
                             <h2 className="text-sm font-semibold text-gray-700 mb-3">Advertisement</h2>
@@ -176,7 +176,7 @@ const BlogPostPage = () => {
                                                     />
                                                 </div>
                                                 <div>
-                                                    <h3 className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+                                                    <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors">
                                                         {post.blog_title}
                                                     </h3>
                                                     <p className="text-xs text-gray-500 mt-1">

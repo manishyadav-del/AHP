@@ -45,14 +45,14 @@ export default function PublicationsPage() {
   };
 
   return (
-      <main className="max-w-7xl mx-auto px-4 pt-30 pb-12 bg-white text-gray-800">
-      <h1 className="text-3xl mb-10">
+      <main className="max-w-7xl mx-auto px-4 pt-32 pb-12 bg-white text-gray-800">
+      <h1 className="text-3xl font-bold mb-10 text-[#4ccbc4]">
         A Health Place Publishes Monthly Periodicals
       </h1>
 
       {isLoading ? (
         // Skeleton loader
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
+        <div className=" grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="animate-pulse text-center">
               <div className="h-6 bg-gray-300 mb-4 w-1/2 mx-auto rounded"></div>
@@ -65,7 +65,7 @@ export default function PublicationsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
             {magazines.slice(0, visibleCount).map((mag) => (
               <div key={mag.idMagazines} className="text-center">
-                <h2 className="text-2xl mb-4">
+                <h2 className="text-2xl mb-4 font-bold">
                   {new Date(mag.magazine_date).toLocaleDateString('en-US', {
                     month: 'long',
                     year: 'numeric',
@@ -94,7 +94,7 @@ export default function PublicationsPage() {
             <div className="mt-10 text-center">
               <button
                 onClick={handleLoadMore}
-                className="px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-700 transition"
+                className="px-6 py-2 bg-[#4ccbc4] text-white rounded hover:bg-blue-500 transition"
               >
                 Load More
               </button>
