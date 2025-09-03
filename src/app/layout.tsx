@@ -1,3 +1,5 @@
+'use client';
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -9,6 +11,7 @@ import Header from "@/common/header";
 
 // Import the Redux provider
 import { ReduxProvider } from "@/redux/provider";
+import { usePathname } from "next/navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,16 +23,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "A Health Place",
   description: "A free to use service for all your health information needs.",
 };
-
+ 
+  
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
+  const pathname = usePathname();
+  const isDashboardRoute = pathname.startsWith('/dashboard');
   return (
     <html lang="en">
       <body
@@ -37,7 +44,7 @@ export default function RootLayout({
       >
         <ReduxProvider>
           {/* Add the Header component */}
-          <Header />
+          {!isDashboardRoute && <Header />}
           
           {/* The 'children' prop renders the content of the current page */}
           <main className="min-h-screen">
@@ -45,7 +52,7 @@ export default function RootLayout({
           </main>
 
           {/* Add the Footer component */}
-          <Footer />
+          {!isDashboardRoute && <Footer />}
           <CookieConsent/>
         </ReduxProvider>
       </body>
