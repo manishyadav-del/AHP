@@ -286,10 +286,16 @@ const BlogsPage: React.FC = () => {
                             alt={blog.blog_author}
                             className="w-8 h-8 rounded-full object-cover"
                           />
-                          <div className="text-sm text-gray-600 font-medium">
-                            <div>{new Date(blog.blog_date).getDate()}</div>
-                            <div>{new Date(blog.blog_date).toLocaleString("en-US", { month: "short", year: "numeric" })}</div>
+                          <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
+                            <span>{new Date(blog.blog_date).getDate()}</span>
+                            <span>
+                              {new Date(blog.blog_date).toLocaleString("en-US", {
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </span>
                           </div>
+
                         </div>
                         <button className="text-sm text-gray-400 hover:text-[#4ccbc4]">
                           Read more

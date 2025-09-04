@@ -52,41 +52,44 @@ const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen py-30 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="bg-gray-50 min-h-screen py-38 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       {/* Heading */}
-      <div className="text-center mb-12">
-        <p className="text-lg text-gray-500">Explore within...</p>
-        <h1 className="text-3xl md:text-4xl font-bold mt-2">
-          AVIATION{' '}
-          <span className="text-orange-600 font-bold">
-            SPACE
-          </span>
-        </h1>
-      </div>
-
-      {/* Categories Grid */}
-      <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-        {categories.map((category) => (
-          <Link
-            key={category.name}
-            href={`/category/${encodeURIComponent(
-              (category.name ?? 'uncategorized').toLowerCase().replace(/\s+/g, '-')
-            )}`}
-            className="flex flex-col items-center justify-center px-4 py-5 bg-white rounded-lg shadow-md text-center hover:shadow-lg transition"
-          >
-            <img
-              src={category.image}
-              alt={category.name || 'Category'}
-              className="w-12 h-12 rounded-full object-cover mb-3 border border-gray-200"
-              loading="lazy"
-            />
-            <span className="text-sm font-medium text-gray-700 text-center">
-              {category.name || 'Uncategorized'}
+      <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex-col justify-center ">
+        <div className=" text-center mb-12">
+          <p className="text-lg text-gray-500">Explore within...</p>
+          <h1 className="text-3xl md:text-4xl font-bold mt-2">
+            CATEGORIES{' '}
+            <span className="text-orange-600 font-bold">
+              NAME
             </span>
-          </Link>
+          </h1>
+        </div>
 
-        ))}
+        {/* Categories Grid */}
+        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+          {categories.map((category) => (
+            <Link
+              key={category.name}
+              href={`/category/${encodeURIComponent(
+                (category.name ?? 'uncategorized').toLowerCase().replace(/\s+/g, '-')
+              )}`}
+              className="flex flex-col items-center justify-center px-4 py-5 bg-white rounded-lg shadow-md text-center hover:shadow-lg transition"
+            >
+              <img
+                src={category.image}
+                alt={category.name || 'Category'}
+                className="w-12 h-12 rounded-full object-cover mb-3 border border-gray-200"
+                loading="lazy"
+              />
+              <span className="text-sm font-medium text-gray-700 text-center">
+                {category.name || 'Uncategorized'}
+              </span>
+            </Link>
+
+          ))}
+        </div>
       </div>
+
     </div>
   );
 };

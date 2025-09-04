@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 type Magazine = {
   idMagazines: number;
@@ -45,14 +46,13 @@ export default function PublicationsPage() {
   };
 
   return (
-      <main className="max-w-7xl mx-auto px-4 pt-32 pb-12 bg-white text-gray-800">
+    <main className="max-w-7xl mx-auto px-4 pt-32 pb-12 bg-white text-gray-800">
       <h1 className="text-3xl font-bold mb-10 text-[#4ccbc4]">
         A Health Place Publishes Monthly Periodicals
       </h1>
 
       {isLoading ? (
-        // Skeleton loader
-        <div className=" grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="animate-pulse text-center">
               <div className="h-6 bg-gray-300 mb-4 w-1/2 mx-auto rounded"></div>
@@ -63,31 +63,32 @@ export default function PublicationsPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
-            {magazines.slice(0, visibleCount).map((mag) => (
-              <div key={mag.idMagazines} className="text-center">
-                <h2 className="text-2xl mb-4 font-bold">
-                  {new Date(mag.magazine_date).toLocaleDateString('en-US', {
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-                </h2>
-                <div className="relative w-full h-80 mx-auto">
-                  <a
-                    href={mag.magazine_link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Image
-                      src={mag.magazine_cover_image}
-                      alt={mag.magazine_title}
-                      fill
-                      className="object-contain rounded shadow hover:scale-105 transition-transform duration-300"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </a>
+            {magazines.slice(0, visibleCount).map((mag) => {
+              const slug = mag.magazine_title.toLowerCase().replace(/\s+/g, '-');
+
+              return (
+                <div key={mag.idMagazines} className="text-center">
+                  <h2 className="text-2xl mb-4 font-bold">
+                    {new Date(mag.magazine_date).toLocaleDateString('en-US', {
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </h2>
+
+                  <Link href={`/magazines/${slug}`}>
+                    <div className="relative w-full h-80 mx-auto cursor-pointer">
+                      <Image
+                        src={mag.magazine_cover_image}
+                        alt={mag.magazine_title}
+                        fill
+                        className="object-contain rounded shadow hover:scale-105 transition-transform duration-300"
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                      />
+                    </div>
+                  </Link>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {visibleCount < magazines.length && (
