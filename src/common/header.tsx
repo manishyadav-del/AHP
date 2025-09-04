@@ -35,7 +35,7 @@ const Header: React.FC = () => {
           {/* Hamburger menu button on the right */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="text-gray-700 hover:text-blue-600 focus:outline-none focus:text-blue-600 transition-colors duration-200"
+            className="text-gray-700 hover:text-[#4ccbc4] focus:outline-none focus:text-[#4ccbc4] transition-colors duration-200"
             aria-label="Toggle navigation menu"
           >
             <svg
@@ -72,7 +72,7 @@ const Header: React.FC = () => {
             <ul className="flex justify-center space-x-8">
               {navLinks.map((link) => (
                 <li key={link.name}>
-                  <Link href={link.href} className="text-lg font-semibold text-gray-700 hover:text-blue-600 transition-colors duration-200 uppercase">
+                  <Link href={link.href} className="text-lg font-semibold text-gray-700 hover:text-[#4ccbc4] transition-colors duration-200 uppercase">
                     {link.name}
                   </Link>
                 </li>
@@ -85,12 +85,12 @@ const Header: React.FC = () => {
             <input
               type="text"
               placeholder="Search..."
-              className="py-2 pl-4 pr-10 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 shadow-sm w-full"
+              className="py-2 pl-4 pr-10 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#4ccbc4] focus:border-transparent transition-all duration-300 shadow-sm w-full"
             />
             <button
               type="submit"
               aria-label="Search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-blue-600 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-[#4ccbc4] transition-colors"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -118,7 +118,7 @@ const Header: React.FC = () => {
             <h2 className="text-xl font-bold text-gray-800">Menu</h2>
             <button
               onClick={() => setIsMenuOpen(false)}
-              className="text-gray-700 hover:text-blue-600 focus:outline-none"
+              className="text-gray-700 hover:text-[#4ccbc4] focus:outline-none"
               aria-label="Close menu"
             >
               <svg
@@ -137,7 +137,7 @@ const Header: React.FC = () => {
           <ul className="flex flex-col space-y-4">
             {navLinks.map((link) => (
               <li key={link.name}>
-                <Link href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-lg font-semibold text-gray-700 hover:text-blue-600 transition-colors duration-200 uppercase">
+                <Link href={link.href} onClick={() => setIsMenuOpen(false)} className="block text-lg font-semibold text-gray-700 hover:text-[#4ccbc4] transition-colors duration-200 uppercase">
                   {link.name}
                 </Link>
               </li>
