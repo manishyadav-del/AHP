@@ -115,14 +115,14 @@ const BlogsPage: React.FC = () => {
         <main className="flex-1 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100 ">
 
           {/* Category Filter Section */}
-          <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex flex-col justify-center">
+          {/* <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex flex-col justify-center"> */}
             {/* 🔼 Bigger Heading */}
-            <div className="justify-center text-center mb-10 font-bold">
+            {/* <div className="justify-center text-center mb-10 font-bold">
               <p className="text-2xl sm:text-3xl text-gray-700">Explore within...</p>
-            </div>
+            </div> */}
 
             {/* 🔼 Bigger Buttons with More Padding */}
-            <div className="flex flex-wrap gap-6 justify-center">
+            {/* <div className="flex flex-wrap gap-6 justify-center">
               {categories.map((category, index) => (
                 <button
                   key={index}
@@ -151,8 +151,8 @@ const BlogsPage: React.FC = () => {
                   </span>
                 </button>
               ))}
-            </div>
-          </div>
+            </div> */}
+          {/* </div> */}
 
 
           {/* Blogs Section */}

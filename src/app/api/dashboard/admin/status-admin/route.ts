@@ -40,3 +40,12 @@ export async function GET(): Promise<NextResponse> {
     return NextResponse.json({ isAuthenticated: false, user: null });
   }
 }
+export interface Magazine {
+  magazine_id: number;
+  magazine_title: string;
+  magazine_description: string;
+  magazine_pdf_url: string;
+  magazine_cover_image: string;
+  created_at: string;
+  MagCloudLink: string;
+}

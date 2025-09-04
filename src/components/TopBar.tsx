@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useDispatch } from 'react-redux';
-import { logout } from '@/redux/actions/action';
+import { logout } from '@/redux/actions/action'; // This path is crucial.
 
 const TopBar: React.FC = () => {
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false);
@@ -43,7 +43,8 @@ const TopBar: React.FC = () => {
         credentials: 'include',
       });
       if (response.ok) {
-        dispatch(logout());
+        // Correctly dispatching the action
+        dispatch(logout()); 
         router.push('/dashboard/login');
       } else {
         alert('Logout failed');

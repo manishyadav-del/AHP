@@ -105,10 +105,10 @@ const DashboardHome: React.FC = () => {
 
   useEffect(() => {
     // if (isAuthenticated) {
-      fetchBlogs(currentPage);
-      fetchCounts();
+    fetchBlogs(currentPage);
+    fetchCounts();
     // }
-  }, [currentPage, ]);
+  }, [currentPage,]);
 
   const handlePageChange = (page: number) => {
     if (page > 0 && page <= Math.ceil(totalBlogs / blogsPerPage)) {
@@ -156,8 +156,7 @@ const DashboardHome: React.FC = () => {
         closeOnClick
         pauseOnFocusLoss
         draggable
-        pauseOnHover
-      />
+        pauseOnHover aria-label={undefined}      />
 
       {/* Blog & Magazine Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 mt-3 px-35">
@@ -241,12 +240,12 @@ const DashboardHome: React.FC = () => {
                       <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
                         {blog.blog_timestamp
                           ? new Date(blog.blog_timestamp).toLocaleDateString(
-                              "en-GB"
-                            )
+                            "en-GB"
+                          )
                           : blog.formatted_blog_date ||
-                            blog.blog_date ||
-                            blog.createdAt ||
-                            "N/A"}
+                          blog.blog_date ||
+                          blog.createdAt ||
+                          "N/A"}
                       </span>
                     </td>
                     <td className="p-3 text-center space-x-3 text-gray-600">

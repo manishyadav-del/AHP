@@ -16,7 +16,9 @@ type Magazine = {
   magazine_date: string;
   magazine_category: string;
   magazine_timestamp: string;
+  magazine_slug: string; // ✅ Add this
 };
+
 
 export default function PublicationsPage() {
   const [visibleCount, setVisibleCount] = useState(6);
@@ -46,7 +48,7 @@ export default function PublicationsPage() {
   };
 
   return (
-    <main className="max-w-7xl mx-auto px-4 pt-32 pb-12 bg-white text-gray-800">
+    <main className="max-w-7xl mx-auto py-38 px-4 pt-32 pb-12 bg-white text-gray-800">
       <h1 className="text-3xl font-bold mb-10 text-[#4ccbc4]">
         A Health Place Publishes Monthly Periodicals
       </h1>
@@ -75,7 +77,7 @@ export default function PublicationsPage() {
                     })}
                   </h2>
 
-                  <Link href={`/magazines/${slug}`}>
+                  <Link href={`/publication/${mag.magazine_slug}`}>
                     <div className="relative w-full h-80 mx-auto cursor-pointer">
                       <Image
                         src={mag.magazine_cover_image}
@@ -86,6 +88,7 @@ export default function PublicationsPage() {
                       />
                     </div>
                   </Link>
+
                 </div>
               );
             })}

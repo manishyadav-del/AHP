@@ -2,14 +2,16 @@
 import type { AppProps } from 'next/app';
 import './globals.css'; 
 import HomePage from './category/page';
+import BlogsPage from './blogs/page';
 
 
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <>
-      <main className="">
+      <main className="mb-0">
         {/* <Component {...pageProps} /> */}
        <HomePage/>
+       <BlogsPage />
       </main>
     </>
   );

@@ -1,80 +1,64 @@
+// src/app/api/dashboard/add-magazine/route.ts
+
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { existsSync, mkdirSync, rename } from "fs";
 import path from "path";
-import formidable from "formidable";
-import { Readable } from "stream";
+import { writeFile } from "fs/promises";
+// ❌ REMOVE formidable and Readable
+// import formidable from "formidable";
+// import { Readable } from "stream";
 
-export const dynamic = "force-dynamic"; // ensure runs on server
+export const dynamic = "force-dynamic";
 
-// 🔄 Convert Web ReadableStream (req.body) → Node.js Readable
-function toNodeReadable(webStream: ReadableStream<Uint8Array>): Readable {
-  const reader = webStream.getReader();
-  return new Readable({
-    async read() {
-      const { done, value } = await reader.read();
-      if (done) return this.push(null);
-      this.push(value);
-    },
-  });
-}
+// ❌ REMOVE the config object since we are not using formidable
+// export const config = {
+//   api: {
+//     bodyParser: false,
+//   },
+// };
 
-async function parseFormData(req: Request) {
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
-  if (!existsSync(uploadDir)) mkdirSync(uploadDir, { recursive: true });
-
-  const form = formidable({
-    multiples: false,
-    uploadDir,
-    keepExtensions: true,
-  });
-
-  return new Promise<[formidable.Fields, formidable.Files]>((resolve, reject) => {
-    const nodeReq = toNodeReadable(req.body as ReadableStream<Uint8Array>);
-
-    form.parse(nodeReq as any, (err, fields, files) => {
-      if (err) reject(err);
-      else resolve([fields, files]);
-    });
-  });
-}
+// ❌ REMOVE toNodeReadable and parseFormData functions
 
 export async function POST(req: Request) {
   try {
-    const [fields, files] = await parseFormData(req);
+    // ✅ Use the native formData() method to parse the request body
+    const formData = await req.formData();
 
     const magazineData = {
-      magazine_id: fields.magazine_id?.[0] || null,
-      magazine_title: fields.magazine_title?.[0] || null,
-      magazine_description: fields.magazine_description?.[0] || null,
-      magazine_tags: fields.magazine_tags?.[0] || null,
-      magazine_link: fields.magazine_link?.[0] || null,
-      magazine_date: fields.magazine_date?.[0] || null,
-      magazine_category: fields.magazine_category?.[0] || null,
-      MagCloudLink: fields.MagCloudLink?.[0] || null,
-      magazine_slug: fields.magazine_slug?.[0] || null,
+      magazine_id: formData.get("magazine_id"),
+      magazine_title: formData.get("magazine_title"),
+      magazine_description: formData.get("magazine_description"),
+      magazine_tags: formData.get("magazine_tags"),
+      magazine_link: formData.get("magazine_link"),
+      magazine_date: formData.get("magazine_date"),
+      magazine_category: formData.get("magazine_category"),
+      MagCloudLink: formData.get("MagCloudLink"),
+      magazine_slug: formData.get("magazine_slug"),
     };
 
-    const coverImageFile = files.magazine_cover_image?.[0];
+    const coverImageFile = formData.get("magazine_cover_image") as File;
 
     // ✅ Validation
-    if (Object.values(magazineData).some(f => !f) || !coverImageFile) {
+    if (!magazineData.magazine_id || !magazineData.magazine_title || !coverImageFile) {
       return NextResponse.json(
-        { message: "All fields are required." },
+        { message: "All required fields are needed (id, title, and image)." },
         { status: 400 }
       );
     }
+    
+    // ✅ Read the file buffer
+    const bytes = await coverImageFile.arrayBuffer();
+    const buffer = Buffer.from(bytes);
 
-    // ✅ Move uploaded file
-    const newFileName = `${Date.now()}-${coverImageFile.originalFilename}`;
-    const newFilePath = path.join(process.cwd(), "public", "uploads", newFileName);
-
-    await new Promise<void>((resolve, reject) => {
-      rename(coverImageFile.filepath, newFilePath, (err) => {
-        if (err) reject(err);
-        else resolve();
-      });
-    });
+    // ✅ Save the file to the public/uploads directory
+    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    if (!existsSync(uploadDir)) {
+      mkdirSync(uploadDir, { recursive: true });
+    }
+    const newFileName = `${Date.now()}-${coverImageFile.name}`;
+    const newFilePath = path.join(uploadDir, newFileName);
+    await writeFile(newFilePath, buffer);
 
     const imageUrl = `/uploads/${newFileName}`;
 

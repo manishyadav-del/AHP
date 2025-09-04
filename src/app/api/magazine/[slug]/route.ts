@@ -1,10 +1,16 @@
 import pool from "@/lib/db";
 import { NextResponse } from "next/server";
 
-export async function GET(request: Request,
-    context: {params: {slug: string}}
+export async function GET(
+    request: Request,
+    context: {params?: {slug?: string}}
 ) {
-    const {slug} = context.params;
+    const slug = context.params?.slug;
+
+    if(!slug) {
+        console.log("Missing slug param:", context);
+        return NextResponse.json({error: "Missing slug"}, {status: 400});
+    }
 
     try{
         console.log(`fetching blog with slug: ${slug}`);
@@ -12,7 +18,7 @@ export async function GET(request: Request,
         const [rows]: any = await pool.query(
             
             `
-            SELECT * from magazines WHERE magazine_title = ?
+            SELECT * from magazines WHERE magazine_slug = ?
             `,
             [slug]
         );

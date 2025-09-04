@@ -34,14 +34,12 @@ const HomePage: React.FC = () => {
             categoryMap.set(name, blog.blog_feature_image); // Use first image
           }
         }
-
         const categoryCards: CategoryCard[] = Array.from(categoryMap).map(
           ([name, image]) => ({
             name,
             image,
           })
         );
-
         setCategories(categoryCards);
       } catch (err) {
         console.error('Failed to fetch blogs:', err);
@@ -54,8 +52,8 @@ const HomePage: React.FC = () => {
   return (
     <div className="bg-gray-50 min-h-screen py-38 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       {/* Heading */}
-      <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex-col justify-center ">
-        <div className=" text-center mb-12">
+      <div className="h-[30vh] mb-4 max-w-6xl mx-auto px-4 flex-col justify-center ">
+        <div className=" text-center mb-10">
           <p className="text-lg text-gray-500">Explore within...</p>
           <h1 className="text-3xl md:text-4xl font-bold mt-2">
             CATEGORIES{' '}

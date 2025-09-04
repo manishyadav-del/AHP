@@ -102,8 +102,8 @@ const CategoryPage = () => {
                 {featuredBlog.blog_title}
               </h2>
               <div className="text-xs font-semibold uppercase tracking-wide flex items-center flex-wrap gap-1">
-                <span className="text-[#4ccbc4]">
-                  BY {featuredBlog.blog_author.toUpperCase()}
+                BY<span className="text-[#4ccbc4]">
+                   {featuredBlog.blog_author.toUpperCase()}
                 </span>
                 <span className="text-gray-500">&bull;</span>
                 <span className="text-gray-600">
@@ -131,7 +131,7 @@ const CategoryPage = () => {
                 {blog.blog_title}
               </h2>
               <div className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center flex-wrap gap-1">
-                <span className="text-[#4dd1ca]">{blog.blog_author.toUpperCase()}</span>
+                BY<span className="text-[#4dd1ca]">{blog.blog_author.toUpperCase()}</span>
                 <span className="text-gray-600">
                   {new Date(blog.blog_date).toLocaleDateString('en-US', {
                     year: 'numeric',

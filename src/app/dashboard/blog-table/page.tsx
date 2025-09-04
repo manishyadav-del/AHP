@@ -15,7 +15,7 @@ interface Blog {
     blog_id: number;
     blog_slug: string;
     blog_title: string;
-    blog_date_time?: string;
+    blog_date?: string;
 }
 
 // // ✅ DashboardLayout type
@@ -119,7 +119,7 @@ export default function BlogTable() {
         const rows = blogs.map(blog => [
             `"${blog.blog_title.replace(/"/g, '""')}"`,
             `"${blog.blog_slug}"`,
-            `"${blog.blog_date_time ? new Date(blog.blog_date_time).toLocaleDateString() : ''}"`,
+            `"${blog.blog_date ? new Date(blog.blog_date).toLocaleDateString() : ''}"`,
         ]);
 
         const csvData = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
@@ -200,8 +200,8 @@ export default function BlogTable() {
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-                                                            {data.blog_date_time
-                                                                ? new Date(data.blog_date_time).toLocaleDateString('en-GB', {
+                                                            {data.blog_date
+                                                                ? new Date(data.blog_date).toLocaleDateString('en-GB', {
                                                                       day: '2-digit',
                                                                       month: 'long',
                                                                       year: 'numeric',

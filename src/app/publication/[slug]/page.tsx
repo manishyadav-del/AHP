@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-
-interface Magazine {
-  magazine_id: number;
-  magazine_title: string;
-  magazine_description: string;
-  magazine_pdf_url: string;
-  magazine_cover_image: string;
-  created_at: string;
-}
+import { Magazine } from '@/app/api/dashboard/admin/status-admin/route';
 
 const MagazineDetailPage = () => {
   const { slug } = useParams();
@@ -43,24 +35,28 @@ const MagazineDetailPage = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 py-38">
       {/* Header */}
       <div className="flex flex-col md:flex-row gap-6 mb-10">
         {/* Cover Image */}
-        <div className="w-full md:w-1/4">
-          <img
+        <div className="w-full md:w-1/4 shadow border-1 rounded overflow-hidden">
+         
+           <img
             src={magazine.magazine_cover_image}
             alt={magazine.magazine_title}
-            className="rounded shadow w-full"
+            className=" h-auto object-cover shadow w-full"
           />
+          <div className="p-0">
           <a
-            href="https://www.magcloud.com" // Replace if dynamic
+            href={magazine.MagCloudLink} // Replace if dynamic
             target="_blank"
             rel="noopener noreferrer"
-            className="block text-center mt-4 text-white bg-red-600 px-4 py-2 rounded font-semibold hover:bg-red-700 transition"
+            className="block text-center text-white bg-red-600 px-4 py-2 rounded font-semibold hover:bg-red-700 transition"
           >
             Find Out More on MagCloud
           </a>
+         </div>
+          
         </div>
 
         {/* Magazine Description */}
