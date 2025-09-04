@@ -13,7 +13,8 @@ export async function POST(request: Request) {
     blog_content,
     blog_author,
     blog_date,
-    status
+    status,
+    category_name
   } = await request.json();
 
   // Simple validation
@@ -52,13 +53,18 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    // Query the database to fetch all blogs
-    const [rows] = await pool.query('SELECT * FROM blogs');
+    const [rows] = await pool.query(`
+      SELECT 
+        b.*, 
+        c.category_name 
+      FROM blogs b
+      JOIN blog_category c ON b.blog_category_id = c.category_id
+      WHERE status = '1'
+    `);
 
-    // Return the blogs data in JSON format
     return NextResponse.json(rows);
   } catch (error: any) {
     console.error('Error fetching blogs:', error);
     return NextResponse.json({ error: 'Failed to fetch blogs', message: error.message }, { status: 500 });
   }
-};
+}

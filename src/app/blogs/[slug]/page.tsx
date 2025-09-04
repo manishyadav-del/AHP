@@ -107,7 +107,7 @@ const BlogPostPage = () => {
                         <div className="mb-6">
                             <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_slug}</h1>
                             <div className="flex flex-wrap items-center text-gray-500 text-sm">
-                                by <span className="mx-2 text-[#4ccbc4]"><a href="https://ahealthplace.com/author/ahealthplace">{blog.blog_title}</a></span> -
+                                by <span className="mx-2 text-[#4ccbc4]"><a href="https://ahealthplace.com/author/ahealthplace">{blog.category_name}</a></span> -
                                 <span className="mx-2">
                                     {new Date(blog.blog_date).toLocaleDateString('en-US', {
                                         month: 'long',
@@ -161,7 +161,7 @@ const BlogPostPage = () => {
                                 ) : (
                                     recommendedBlogs.slice(0, 3).map((post) => (
                                         <li key={post.blog_id}>
-                                            <Link href={`/blogs/${post.blog_slug}`} className="flex items-start space-x-4 group">
+                                            <Link href={`/category/${post.blog_slug}`} className="flex items-start space-x-4 group">
                                                 <div className="flex-shrink-0">
                                                     <Image
                                                         src={post.blog_feature_image}

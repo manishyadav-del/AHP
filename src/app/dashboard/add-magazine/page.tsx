@@ -15,12 +15,12 @@ interface FormData {
     magazine_date: string;
     magazine_category: string;
     MagCloudLink: string;
+    magazine_slug: string;
 }
 
 // Custom message component to replace alerts
 const Message = ({ message, type, onClose }: { message: string | null; type: 'success' | 'error'; onClose: () => void }) => {
     if (!message) return null;
-
     const isSuccess = type === 'success';
     const bgColor = isSuccess ? 'bg-green-100 border-green-400 text-green-700' : 'bg-red-100 border-red-400 text-red-700';
 
@@ -58,6 +58,7 @@ const MagazinePostForm = () => {
         magazine_date: '',
         magazine_category: '',
         MagCloudLink: '',
+        magazine_slug: '',
     });
 
     const imageInputRef = useRef<HTMLInputElement>(null);
@@ -82,6 +83,7 @@ const MagazinePostForm = () => {
             'magazine_date',
             'magazine_category',
             'MagCloudLink',
+            'magazine_slug',
         ];
 
         if (required.some((field) => !values[field])) {
@@ -95,11 +97,11 @@ const MagazinePostForm = () => {
             for (const key in values) {
                 const value = values[key as keyof FormData];
                 if (value !== null) {
-                    formData.append(key, value as string | File);
+                    formData.append(key, value as string | Blob);
                 }
             }
 
-            const res = await fetch('/api/magazine/add', {
+            const res = await fetch('/api/dashboard/add-magazine', {
                 method: 'POST',
                 body: formData,
             });
@@ -117,6 +119,7 @@ const MagazinePostForm = () => {
                     magazine_date: '',
                     magazine_category: '',
                     MagCloudLink: '',
+                    magazine_slug: '',
                 });
                 if (imageInputRef.current) {
                     imageInputRef.current.value = '';
@@ -162,6 +165,17 @@ const MagazinePostForm = () => {
                                         value={values.magazine_title}
                                         placeholder="Enter title"
                                         onChange={(e) => setValues({ ...values, magazine_title: e.target.value })}
+                                        className="w-full rounded-md border border-gray-300 py-3 px-4 dark:border-gray-700 dark:bg-gray-900"
+                                    />
+                                </div>
+                                <div> {/* ✅ ADD THIS SECTION */}
+                                    <label htmlFor="magazine_slug" className="mb-2 block text-black dark:text-white">Magazine Slug</label>
+                                    <input
+                                        id="magazine_slug"
+                                        type="text"
+                                        value={values.magazine_slug}
+                                        placeholder="Enter slug (e.g., my-magazine-title)"
+                                        onChange={(e) => setValues({ ...values, magazine_slug: e.target.value })}
                                         className="w-full rounded-md border border-gray-300 py-3 px-4 dark:border-gray-700 dark:bg-gray-900"
                                     />
                                 </div>
@@ -255,7 +269,7 @@ const MagazinePostForm = () => {
                                         setValues({
                                             magazine_id: '', magazine_title: '', magazine_description: '', magazine_tags: '',
                                             magazine_cover_image: null, magazine_link: '', magazine_date: '', magazine_category: '',
-                                            MagCloudLink: '',
+                                            MagCloudLink: '', magazine_slug: '',
                                         });
                                         if (imageInputRef.current) imageInputRef.current.value = '';
                                     }}

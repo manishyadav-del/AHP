@@ -5,14 +5,21 @@ export async function GET(
   request: Request,
   context: { params: { slug: string } }
 ) {
-  const { slug } = await context.params;
-
+  const { slug } = context.params;
 
   try {
     console.log(`Fetching blog with slug: ${slug}`);
 
     const [rows]: any = await pool.query(
-      'SELECT * FROM blogs WHERE blog_slug = ?',
+      `
+      SELECT 
+        b.*, 
+        c.category_name 
+      FROM blogs b 
+      LEFT JOIN blog_category c 
+        ON b.blog_category_id = c.category_id 
+      WHERE b.blog_slug = ?
+      `,
       [slug]
     );
 
@@ -28,4 +35,4 @@ export async function GET(
       { status: 500 }
     );
   }
-};
+}

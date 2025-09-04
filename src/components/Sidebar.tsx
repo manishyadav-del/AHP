@@ -29,7 +29,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-67 bg-gradient-to-b from-slate-900 to-slate-800 text-black p-6 flex flex-col shadow-2xl backdrop-blur-md h-screen fixed overflow-y-auto scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-900">
+    <aside className="w-64 bg-gradient-to-b from-slate-900 to-slate-800 text-black p-6 flex flex-col shadow-2xl backdrop-blur-md h-screen fixed overflow-y-auto scrollbar-thin scrollbar-thumb-slate-600 scrollbar-track-slate-900">
       {/* Logo and Title */}
       <div className="flex flex-col items-center gap-3 mb-10">
         <Image

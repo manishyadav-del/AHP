@@ -21,10 +21,11 @@ interface StatusMessage {
 interface BlogValues {
   title: string;
   tag: string;
-  image: File | null;
+  image: File | string | null;
   date: string;
   time: string;
   category: string;
+  author: string;
   description: string;
   content: string;
   slug: string;
@@ -46,6 +47,7 @@ const AddBlog = () => {
     image: null,
     date: '',
     time: '',
+    author: '',
     category: '',
     description: '',
     content: '',
@@ -93,7 +95,7 @@ const AddBlog = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>, postStatus: string | number) => {
     e.preventDefault();
 
-    const required: (keyof BlogValues)[] = ['title', 'image', 'date', 'category', 'description', 'content'];
+    const required: (keyof BlogValues)[] = ['title', 'image', 'date', 'author', 'category', 'description', 'content'];
     const missingFields = required.filter((key) => !values[key] || values[key] === '');
     if (missingFields.length > 0) {
       setStatusMessage({ text: 'Please fill in all required fields.', type: 'error' });
@@ -113,6 +115,7 @@ const AddBlog = () => {
       formData.append('title', values.title);
       formData.append('tag', values.tag);
       formData.append('date', values.date);
+      formData.append('author', values.author);
       formData.append('category', values.category);
       formData.append('description', values.description);
       formData.append('content', values.content);
@@ -141,6 +144,7 @@ const AddBlog = () => {
         image: null,
         date: '',
         time: '',
+        author: '',
         category: '',
         description: '',
         content: '',
@@ -252,6 +256,17 @@ const AddBlog = () => {
                     ))}
                   </select>
                 </div>
+                {/* ✅ New input for Blog Author */}
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Blog Author</label>
+                  <input
+                    type="text"
+                    placeholder="Enter Author Name"
+                    value={values.author}
+                    onChange={(e) => setValues({ ...values, author: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                </div>
                 <div>
                   <label className="mb-2 block text-black dark:text-white">Description</label>
                   <textarea
@@ -295,6 +310,7 @@ const AddBlog = () => {
                       image: null,
                       date: '',
                       time: '',
+                      author: '',
                       category: '',
                       description: '',
                       content: '',

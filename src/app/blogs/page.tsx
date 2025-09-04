@@ -74,25 +74,33 @@ const BlogsPage: React.FC = () => {
   // Build categories with feature images from first blog matching category (based on blog_tag)
   useEffect(() => {
     if (blogs.length > 0) {
-      const uniqueCategoryNames = Array.from(new Set(blogs.map(blog => blog.blog_title)));
+      // Extract unique category names from blogs
+      const uniqueCategoryNames = Array.from(
+        new Set(blogs.map(blog => blog.category_name))
+      );
 
-      const categoriesWithImages: Category[] = uniqueCategoryNames.map(categoryName => {
-        const blogWithImage = blogs.find(blog => blog.blog_title === categoryName);
-        return {
-          name: categoryName,
-          image: blogWithImage?.blog_feature_image || '',
-        };
-      });
+      // Filter out undefined category names before mapping
+      const categoriesWithImages: Category[] = uniqueCategoryNames
+        .filter((name): name is string => typeof name === 'string')
+        .map(categoryName => {
+          const blogWithImage = blogs.find(blog => blog.category_name === categoryName);
+          return {
+            name: categoryName,
+            image: blogWithImage?.blog_feature_image || '',
+          };
+        });
 
+      // Prepend 'All' category
       setCategories([{ name: 'All', image: '' }, ...categoriesWithImages]);
     }
   }, [blogs]);
+
 
   useEffect(() => {
     setFilteredBlogs(
       selectedCategory === 'All'
         ? blogs
-        : blogs.filter(blog => blog.blog_title === selectedCategory)
+        : blogs.filter(blog => blog.category_name === selectedCategory)
     );
   }, [blogs, selectedCategory]);
 
@@ -105,51 +113,47 @@ const BlogsPage: React.FC = () => {
     <div className="bg-gray-50 min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="container mx-auto max-w-[1400px] flex flex-col gap-12">
         <main className="flex-1 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100 ">
-          {/* <Breadcrumbs breadcrumbs={breadcrumbs} /> */}
-
 
           {/* Category Filter Section */}
-          <div className="mb-8 max-w-6xl mx-auto">
-
-            {/* HEading */}
-            <div className="text-center mb-6 font-semibold ">
-              <p className="text-lg text-gray-600">Explore within...</p>
+          <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex flex-col justify-center">
+            {/* 🔼 Bigger Heading */}
+            <div className="justify-center text-center mb-10 font-bold">
+              <p className="text-2xl sm:text-3xl text-gray-700">Explore within...</p>
             </div>
 
-
-            <div className="flex flex-wrap gap-4 justify-center">
-
-
+            {/* 🔼 Bigger Buttons with More Padding */}
+            <div className="flex flex-wrap gap-6 justify-center">
               {categories.map((category, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedCategory(category.name)}
-                  className={`flex items-center bg-[#edf2f7] text-sm text-[#2d3748] rounded-xl px-3 py-4 shadow-sm hover:shadow-md transition-all duration-200
+                  className={`flex items-center bg-[#edf2f7] text-base text-[#2d3748] rounded-2xl px-5 py-5 shadow-md hover:shadow-lg transition-all duration-200
         ${selectedCategory === category.name ? 'ring-2 ring-[#4ccbc4] bg-white' : ''}`}
                 >
                   {category.image ? (
-                    <div className="w-8 h-8 rounded-full overflow-hidden mr-3">
+                    <div className="w-12 h-12 rounded-full overflow-hidden mr-4">
                       <Image
                         src={category.image}
                         alt={category.name}
-                        width={32}
-                        height={32}
+                        width={48}
+                        height={48}
                         className="object-cover w-full h-full"
                         unoptimized
                       />
                     </div>
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-gray-300 mr-3 flex items-center justify-center text-gray-600 text-xs font-semibold">
+                    <div className="w-12 h-12 rounded-full bg-gray-300 mr-4 flex items-center justify-center text-gray-600 text-sm font-semibold">
                       N/A
                     </div>
                   )}
-                  <span className="whitespace-normal text-lg font-medium leading-snug text-left">
+                  <span className="whitespace-normal text-lg font-semibold leading-snug text-left">
                     {category.name}
                   </span>
                 </button>
               ))}
             </div>
           </div>
+
 
           {/* Blogs Section */}
           <div className="mb-8 flex flex-col items-center justify-center text-center">
@@ -203,7 +207,7 @@ const BlogsPage: React.FC = () => {
 
                     {/* Content Section */}
                     <div className="p-6 flex flex-col justify-between flex-grow">
-                      {/* Author */}
+                      {/* Category name */}
                       <div className="text-sm text-gray-500 mb-2">by {blog.category_name}</div>
 
                       {/* Tag / Title */}
@@ -259,69 +263,69 @@ const BlogsPage: React.FC = () => {
 
           {/* recent post */}
 
-          <section className="mt-12 max-w-7xl mx-auto px-4">
-            <h2 className="text-3xl font-bold text-gray-900 mb-1">Recent posts</h2>
-            <p className="text-sm font-medium text-gray-900 mb-6">Don't miss the latest trends</p>
+          {selectedCategory === 'All' && (
+            <section className="mt-12 max-w-7xl mx-auto px-4">
+              <h2 className="text-3xl font-bold text-gray-900 mb-1">Recent posts</h2>
+              <p className="text-sm font-medium text-gray-900 mb-6">Don't miss the latest trends</p>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Recent + Latest posts: left 2 columns */}
-              <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-                {blogs.map((blog) => (
-                  <div key={blog.blog_id} className="bg-gray-100 rounded p-4 flex flex-col h-full">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Recent + Latest posts: left 2 columns */}
+                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {blogs.map((blog) => (
+                    <div key={blog.blog_id} className="bg-gray-100 rounded p-4 flex flex-col h-full">
+                      {/* Blog Content */}
+                      <h3 className="font-semibold text-gray-600 mb-4 line-clamp-3 flex-grow">
+                        {stripHtml(blog.blog_content)}
+                      </h3>
 
-                    {/* Blog Content */}
-                    <h3 className="font-semibold text-gray-600 mb-4 line-clamp-3 flex-grow">
-                      {stripHtml(blog.blog_content)}
-                    </h3>
-
-                    {/* Footer: author info, date, and read more */}
-                    <div className="flex items-center justify-between mt-auto">
-                      <div className="flex items-center space-x-3">
-                        <img
-                          src={blog.blog_feature_image || "/default-avatar.png"}
-                          alt={blog.blog_author}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                        <div className="text-sm text-gray-600 font-medium">
-                          <div>{new Date(blog.blog_date).getDate()}</div>
-                          <div>{new Date(blog.blog_date).toLocaleString("en-US", { month: "short", year: "numeric" })}</div>
+                      {/* Footer: author info, date, and read more */}
+                      <div className="flex items-center justify-between mt-auto">
+                        <div className="flex items-center space-x-3">
+                          <img
+                            src={blog.blog_feature_image || "/default-avatar.png"}
+                            alt={blog.blog_author}
+                            className="w-8 h-8 rounded-full object-cover"
+                          />
+                          <div className="text-sm text-gray-600 font-medium">
+                            <div>{new Date(blog.blog_date).getDate()}</div>
+                            <div>{new Date(blog.blog_date).toLocaleString("en-US", { month: "short", year: "numeric" })}</div>
+                          </div>
                         </div>
+                        <button className="text-sm text-gray-400 hover:text-[#4ccbc4]">
+                          Read more
+                        </button>
                       </div>
-                      <button className="text-sm text-gray-400 hover:text-[#4ccbc4]">
-                        Read more
-                      </button>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-
-              {/* Popular Posts Sidebar */}
-              <aside className="bg-gray-100 p-6 rounded">
-                <h3 className="text-gray-900 font-semibold text-xl border-b-2 border-[#4ccbc4] pb-2 mb-4">
-                  Popular Posts
-                </h3>
-                <ul className="space-y-6">
-                  {blogs.slice(0, 4).map((blog) => (
-                    <li key={blog.blog_id} className="flex items-start space-x-4">
-                      <img
-                        src={blog.blog_feature_image}
-                        alt={blog.blog_title}
-                        className="w-12 h-12 rounded object-cover"
-                      />
-                      <div>
-                        <h4 className="text-gray-700 font-semibold line-clamp-2">{blog.blog_title}</h4>
-                        <time className="text-gray-400 text-sm mt-1 block">
-                          {new Date(blog.blog_date).toLocaleDateString()}
-                        </time>
-                      </div>
-                    </li>
                   ))}
-                </ul>
-              </aside>
-            </div>
+                </div>
 
-          </section>
+                {/* Popular Posts Sidebar */}
+                <aside className="bg-gray-100 p-6 rounded">
+                  <h3 className="text-gray-900 font-semibold text-xl border-b-2 border-[#4ccbc4] pb-2 mb-4">
+                    Popular Posts
+                  </h3>
+                  <ul className="space-y-6">
+                    {blogs.slice(0, 4).map((blog) => (
+                      <li key={blog.blog_id} className="flex items-start space-x-4">
+                        <img
+                          src={blog.blog_feature_image}
+                          alt={blog.blog_title}
+                          className="w-12 h-12 rounded object-cover"
+                        />
+                        <div>
+                          <h4 className="text-gray-700 font-semibold line-clamp-2">{blog.blog_title}</h4>
+                          <time className="text-gray-400 text-sm mt-1 block">
+                            {new Date(blog.blog_date).toLocaleDateString()}
+                          </time>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              </div>
+            </section>
+          )}
+
 
         </main>
       </div>
