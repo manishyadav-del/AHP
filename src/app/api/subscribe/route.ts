@@ -1,6 +1,10 @@
+
+
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import nodemailer from 'nodemailer';
+
+
 
 export async function POST(request: Request) {
   const { email } = await request.json();

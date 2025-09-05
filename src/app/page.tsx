@@ -8,7 +8,7 @@ import BlogsPage from './blogs/page';
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <>
-      <main className="mb-0">
+      <main className="mb-0 mt-0">
         {/* <Component {...pageProps} /> */}
        <HomePage/>
        <BlogsPage />

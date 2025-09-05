@@ -25,7 +25,7 @@ const stripHtml = (html: string): string =>
 const CategoryPage = () => {
   const params = useParams();
   const categorySlug = decodeURIComponent((params?.slug as string) || '');
-
+  const [visibleBlogsCount, setVisibleBlogsCount] = useState(1);
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,50 +81,53 @@ const CategoryPage = () => {
 
       {/* 🔥 Top Featured Blog */}
       {featuredBlog && (
-         <Link href={`/blogs/${featuredBlog.blog_slug}`}>
-        <div className="relative w-full h-[350px] md:h-[450px] rounded-lg overflow-hidden mb-12">
-          {/* ✅ Background Image */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src={featuredBlog.blog_feature_image}
-              alt={featuredBlog.blog_title}
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
+        <Link href={`/blogs/${featuredBlog.blog_slug}`}>
+          <div className="relative w-full h-[350px] md:h-[450px] rounded-lg overflow-hidden mb-12">
+            {/* ✅ Background Image */}
+            <div className="absolute inset-0 z-0">
+              <img
+                src={featuredBlog.blog_feature_image}
+                alt={featuredBlog.blog_title}
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
 
-          {/* ✅ Overlay Content */}
-          <div className="absolute inset-0 z-10 bg-black bg-opacity-50 flex items-end p-6">
-            <div className="bg-white bg-opacity-90 p-4 md:p-6 rounded shadow max-w-xl">
-              <p className="text-xs font-bold uppercase text-[#4ccbc4] mb-2">
-                {featuredBlog.category_name}
-              </p>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">
-                {featuredBlog.blog_title}
-              </h2>
-              <div className="text-xs font-semibold uppercase tracking-wide flex items-center flex-wrap gap-1">
-                BY<span className="text-[#4ccbc4]">
-                   {featuredBlog.blog_author.toUpperCase()}
-                </span>
-                <span className="text-gray-500">&bull;</span>
-                <span className="text-gray-600">
-                  {new Date(featuredBlog.blog_date).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: '2-digit',
-                  })}
-                </span>
+            {/* ✅ Overlay Content */}
+            <div className="absolute inset-0 z-10 bg-black bg-opacity-50 flex items-end p-6">
+              <div className="bg-white bg-opacity-90 p-4 md:p-6 rounded shadow max-w-xl">
+                <p className="text-xs font-bold uppercase text-[#4ccbc4] mb-2">
+                  {featuredBlog.category_name}
+                </p>
+                <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">
+                  {featuredBlog.blog_title}
+                </h2>
+                <div className="text-xs font-semibold uppercase tracking-wide flex items-center flex-wrap gap-1">
+                  BY<span className="text-[#4ccbc4]">
+                    {featuredBlog.blog_author.toUpperCase()}
+                  </span>
+                  <span className="text-gray-500">&bull;</span>
+                  <span className="text-gray-600">
+                    {new Date(featuredBlog.blog_date).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: '2-digit',
+                    })}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
         </Link>
 
       )}
 
       {/* 🗂️ Rest of Blogs */}
       <div className="space-y-10">
-        {filteredBlogs.slice(1).map((blog) => (
-          <div key={blog.blog_id} className="gap-4 pb-6 border-b">
+        {filteredBlogs.slice(1, visibleBlogsCount + 1).map((blog) => (
+          <div key={blog.blog_id} >
+            <div className="gap-4 pb-6 border-b">
+
+            
             {/* Title */}
             <div>
               <h2 className="text-xl font-bold text-gray-800 mb-1">
@@ -169,7 +172,21 @@ const CategoryPage = () => {
                 </a>
               </div>
             </div>
+           
+            </div>
+             {visibleBlogsCount + 1 < filteredBlogs.length && (
+              <div className="text-center mt-8">
+                <button
+                  onClick={() => setVisibleBlogsCount((prev) => prev + 6)}
+                  className="px-6 py-2 bg-[#4ccbc4] text-white rounded hover:bg-[#3bb3ad] transition"
+                >
+                  Load More
+                </button>
+              </div>
+            )}
           </div>
+
+
         ))}
       </div>
     </div>
