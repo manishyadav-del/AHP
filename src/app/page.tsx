@@ -1,17 +1,19 @@
 // pages/_app.tsx
 import type { AppProps } from 'next/app';
-import './globals.css'; 
+import './globals.css';
 import HomePage from './category/page';
 import BlogsPage from './blogs/page';
+import Hero from '@/components/Hero';
 
 
-function MyApp({ Component, pageProps }: AppProps) {
+function MyApp() {
   return (
     <>
       <main className="mb-0 mt-0">
         {/* <Component {...pageProps} /> */}
-       <HomePage/>
-       <BlogsPage />
+        <Hero />
+        <HomePage />
+        <BlogsPage />
       </main>
     </>
   );

@@ -1,11 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import blogsReducer from './blogsSlice';
-import authReducer from './reducers/authreducer'; 
+// import authReducer from './reducers/authreducer'; 
 
 export const store = configureStore({
   reducer: {
     blogs: blogsReducer,
-    auth: authReducer, // 👈 register it here
+ 
   },
 });
 

@@ -5,12 +5,12 @@ export async function GET(
   request: Request,
   context: { params: { slug: string } }
 ) {
-  const { slug } = context.params;
+  const { slug } = await context.params;
 
   try {
     console.log(`Fetching blog with slug: ${slug}`);
 
-    const [rows]: any = await pool.query(
+    const [rows] = await pool.query(
       `
       SELECT 
         b.*, 
@@ -28,10 +28,10 @@ export async function GET(
     }
 
     return NextResponse.json(rows[0]);
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error fetching blog:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch blog', message: error.message },
+      { error: 'Failed to fetch blog'},
       { status: 500 }
     );
   }

@@ -44,9 +44,9 @@ export async function POST(request: Request) {
     );
 
     return NextResponse.json({ message: 'Blog saved successfully' });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error saving blogs_slug:', error);
-    return NextResponse.json({ error: 'Failed to save blogs', message: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to save blogs' }, { status: 500 });
   }
 }
 
@@ -63,8 +63,8 @@ export async function GET() {
     `);
 
     return NextResponse.json(rows);
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error fetching blogs:', error);
-    return NextResponse.json({ error: 'Failed to fetch blogs', message: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch blogs'}, { status: 500 });
   }
 }

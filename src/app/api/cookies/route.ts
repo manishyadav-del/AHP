@@ -1,43 +1,55 @@
-import pool from "@/lib/db";
-import { NextResponse } from "next/server";
-import { v4 as uuidv4 } from 'uuid';
+import db from "../../../lib/db";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const data = await request.json();
 
-    const consent = body.consent === true ? 'accept' : 'reject';
-    const visitorId = body.cookie_id || uuidv4();
+    if (!data.name || !data.value) {
+      return new Response(
+        JSON.stringify({ error: 'Name and value are required' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
 
-   
-    const forwardedFor = request.headers.get('x-forwarded-for');
-    let userIp = forwardedFor ? forwardedFor.split(',')[0].trim() : request.headers.get('x-real-ip');
-    if (!userIp) userIp = 'unknown';
+    const query = `
+      INSERT INTO cookies (name, value, domain, expires)
+      VALUES (?, ?, ?, ?)
+    `;
 
-    const userAgent = request.headers.get('user-agent') || 'unknown';
-    const consentSource = body.consent_source || 'unknown';
-    const consentVersion = body.consent_version || '1.0';
+    const expiresDate = data.expires
+      ? new Date(data.expires).toISOString().slice(0, 19).replace('T', ' ')
+      : null;
 
-    await pool.query(
-      `INSERT INTO cookie_table 
-        (user_ip, consent_status, user_agent, visitor_id, consent_source, consent_version) 
-        VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        userIp,
-        consent,
-        userAgent,
-        visitorId,
-        consentSource,
-        consentVersion,
-      ]
+    const [result] = await db.execute(query, [
+      data.name,
+      data.value,
+      data.domain || null,
+    //   data.path || null,
+      expiresDate,
+    //   data.httpOnly ? 1 : 0,
+    //   data.secure ? 1 : 0,
+    ]);
+
+    // Build cookie string for Set-Cookie header
+    let cookieStr = `${data.name}=${data.value};`;
+    if (data.domain) cookieStr += ` Domain=${data.domain};`;
+    if (expiresDate) cookieStr += ` Expires=${new Date(expiresDate).toUTCString()};`;
+
+    return new Response(
+      JSON.stringify({ success: true, insertedId: result.constructor }),
+      {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Set-Cookie': cookieStr,
+        },
+      }
     );
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('API Error:', error);
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
+  } catch (error) {
+    console.error('DB Error:', error);
+    return new Response(
+      JSON.stringify({ error: 'Database error' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
   }
 }

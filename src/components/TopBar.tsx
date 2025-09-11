@@ -55,14 +55,14 @@ const TopBar: React.FC = () => {
   };
 
   return (
-    <header className="w-full bg-white shadow-lg py-4 px-8 flex justify-between items-center">
+    <header className="w-full bg-white shadow-lg py-2 px-8 flex justify-between items-center">
       {/* Search Bar */}
       <div className="w-full max-w-xs flex items-center gap-4 text-black">
         <Image
           src="/Logo-Main.png"
           alt="A Health Place Logo"
           width={130}
-          height={190}
+          height={40}
           priority
         />
         <input

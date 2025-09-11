@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // app/api/magazine/route.ts
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
@@ -60,8 +61,8 @@ export async function POST(req: Request) {
     await pool.execute(query, values);
 
     return NextResponse.json({ success: true, message: 'Magazine saved successfully.', slug: magazine_slug });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({error: 'Missing required fields'}, { status: 500 });
   }
 }
 
@@ -69,7 +70,7 @@ export async function GET() {
   try {
     const [rows] = await pool.query('SELECT * FROM magazines ORDER BY magazine_date DESC');
     return NextResponse.json(rows);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({error: 'Missing required fields'}, { status: 500 });
   }
 }

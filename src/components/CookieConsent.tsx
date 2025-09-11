@@ -1,10 +1,7 @@
 'use client';
-
 import React, { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
-import { v4 as uuidv4 } from 'uuid';
-
 
 const CookieConsent = () => {
   const [showBanner, setShowBanner] = useState(false);
@@ -17,7 +14,6 @@ const CookieConsent = () => {
   }, []);
 
   const acceptCookies = async () => {
-    const cookieId = Cookies.get('cookie_id') || uuidv4();
     Cookies.set('cookieConsent', 'accept', { expires: 365 });
     setShowBanner(false);
 
@@ -29,9 +25,10 @@ const CookieConsent = () => {
         },
         body: JSON.stringify({
           consent: true,
-          cookie_id: cookieId,    
-          consent_source: 'web',
-          consent_version: '1.0',
+          name: 'cookies',
+          value: 'accepted',
+          domain: window.location.hostname,
+          expires: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
         }),
 
       });

@@ -18,8 +18,8 @@ export async function POST(req: Request) {
     );
 
     return NextResponse.json({ success: true, message: 'Submission saved successfully.' });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error saving contact form:', error);
-    return NextResponse.json({ error: 'Server error', details: error.message }, { status: 500 });
+    return NextResponse.json({ error: 'Server error'}, { status: 500 });
   }
 }

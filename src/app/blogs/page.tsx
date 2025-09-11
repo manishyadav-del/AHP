@@ -1,9 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import Breadcrumbs from '@/components/Breadcrumbs';
 
 // Interface for a blog post
 interface BlogPost {
@@ -104,10 +104,10 @@ const BlogsPage: React.FC = () => {
     );
   }, [blogs, selectedCategory]);
 
-  const breadcrumbs = [
-    { name: 'Home', href: '/' },
-    { name: 'Blogs', href: '/blogs' },
-  ];
+  // const breadcrumbs = [
+  //   { name: 'Home', href: '/' },
+  //   { name: 'Blogs', href: '/blogs' },
+  // ];
 
   return (
     <div className="bg-gray-50 min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
@@ -213,7 +213,7 @@ const BlogsPage: React.FC = () => {
                       {/* Tag / Title */}
                       <Link href={`/blogs/${blog.blog_slug}`} className="block mb-3">
                         <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-[#4ccbc4] transition-colors">
-                          {blog.blog_tag}
+                          {blog.blog_title}
                         </h3>
                       </Link>
 
@@ -266,7 +266,7 @@ const BlogsPage: React.FC = () => {
           {selectedCategory === 'All' && (
             <section className="mt-12 max-w-7xl mx-auto px-4">
               <h2 className="text-3xl font-bold text-gray-900 mb-1">Recent posts</h2>
-              <p className="text-sm font-medium text-gray-900 mb-6">Don't miss the latest trends</p>
+              <p className="text-sm font-medium text-gray-900 mb-6">Don&apos;t miss the latest trends</p>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Recent + Latest posts: left 2 columns */}
@@ -297,9 +297,11 @@ const BlogsPage: React.FC = () => {
                           </div>
 
                         </div>
-                        <button className="text-sm text-gray-400 hover:text-[#4ccbc4]">
+                        <Link
+                        href={`/blogs/${blog.blog_slug}`} 
+                        className="text-sm text-gray-400 hover:text-[#4ccbc4]">
                           Read more
-                        </button>
+                        </Link>
                       </div>
                     </div>
                   ))}

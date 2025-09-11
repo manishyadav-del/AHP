@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import db from '@/lib/db';
 
-export async function GET(request: any) {
+export async function GET(request: Request) {
   try {
     // Only fetch blogs where status is 1 (active)
     const sql = `SELECT * FROM blogs WHERE status = 1 ORDER BY blog_date DESC`;

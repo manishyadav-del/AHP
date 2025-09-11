@@ -15,7 +15,7 @@ export async function GET(
     try{
         console.log(`fetching blog with slug: ${slug}`);
 
-        const [rows]: any = await pool.query(
+        const [rows]= await pool.query(
             
             `
             SELECT * from magazines WHERE magazine_slug = ?
@@ -28,10 +28,10 @@ export async function GET(
         }
 
         return NextResponse.json(rows[0]);
-    } catch (error: any){
+    } catch (error){
         console.error('Error fetching blog:', error);
         return NextResponse.json(
-            {error: 'failed to fetch blog', message: error.message},
+            {error: 'failed to fetch blog'},
             {status: 500}
         );
     }

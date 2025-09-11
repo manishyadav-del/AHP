@@ -52,7 +52,6 @@ const SocialIcons = () => (
 const ContactUsPage: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
-
   const [isLoading, setIsLoading] = useState(true);
   const [magazines, setMagazines] = useState<BlogPost[]>([]);
   const [status, setStatus] = useState('');
@@ -71,7 +70,7 @@ const ContactUsPage: React.FC = () => {
         }
 
         setMagazines(data);
-      } catch (err: any) {
+      } catch (err) {
         console.error('Failed to fetch magazines:', err);
         setError('Failed to load recent posts.');
       } finally {
@@ -230,39 +229,36 @@ const ContactUsPage: React.FC = () => {
             ) : error ? (
               <p className="text-red-500">{error}</p>
             ) : (
-              <ul className="space-y-8 font-bold">
+              <ul className="space-y-4 font-bold ">
                 {magazines.slice(0, 4).map((post) => (
                   <li key={post.blog_id}>
-                    <Link href={`/blogs/${post.blog_slug}`} className="flex items-start space-x-4 group">
-                      <div className="flex-shrink-0">
+                    <Link href={`/blogs/${post.blog_slug}`} className="flex flex-row items-stretch space-x-4 group">
+                      <div className="flex-shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-md overflow-hidden">
                         <Image
                           src={post.blog_feature_image}
                           alt={post.blog_title}
-                          width={40}
-                          height={80}
-                          className="rounded-md object-cover transition-transform group-hover:scale-105"
+                          width={128}
+                          height={128}
+                          className="w-full object-contain transition-transform group-hover:scale-105"
                         />
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors">{post.blog_title}</h3>
-
-                        
-                        <div className='flex items-center text-xs text-gray-500 mt-1'>
+                      <div className="flex flex-col">
+                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors mb-1">{post.blog_title}</h3>
+                        <div className='flex items-center text-xs text-gray-500 mb-2'>
                           <svg
-                          className="w-3 h-3 mr-1 text-gray-400"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 512 512"
-                          fill="currentColor"
-                        >
-                          <path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm12-212V142c0-6.6-5.4-12-12-12h-8c-6.6 0-12 5.4-12 12v112c0 3.2 1.3 6.2 3.5 8.5l76 76c4.7 4.7 12.3 4.7 17 0l5.7-5.7c4.7-4.7 4.7-12.3 0-17L268 244z" />
-                        </svg>
-                        {new Date(post.blog_date).toLocaleDateString('en-US', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                            className="w-3 h-3 mr-1 text-gray-400"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 512 512"
+                            fill="currentColor"
+                          >
+                            <path d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-110.5 0-200-89.5-200-200S145.5 56 256 56s200 89.5 200 200-89.5 200-200 200zm12-212V142c0-6.6-5.4-12-12-12h-8c-6.6 0-12 5.4-12 12v112c0 3.2 1.3 6.2 3.5 8.5l76 76c4.7 4.7 12.3 4.7 17 0l5.7-5.7c4.7-4.7 4.7-12.3 0-17L268 244z" />
+                          </svg>
+                          {new Date(post.blog_date).toLocaleDateString('en-US', {
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })}
                         </div>
-                       
                       </div>
                     </Link>
                   </li>

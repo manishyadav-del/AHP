@@ -50,14 +50,14 @@ const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen py-38 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="bg-gray-50 min-h-screen pt-0 px-2 sm:px-6 lg:px-8 font-sans antialiased">
       {/* Heading */}
-      <div className="h-[30vh] mb-4 max-w-6xl mx-auto px-4 flex-col justify-center ">
+      <div className="h-screen mb-4 max-w-[1400px] mx-auto px-4 flex-col justify-center ">
         <div className=" text-center mb-10">
           <p className="text-lg text-gray-500">Explore within...</p>
           <h1 className="text-3xl md:text-4xl font-bold mt-2">
             CATEGORIES{' '}
-            <span className="text-orange-600 font-bold">
+            <span className="text-[#4ccbc4] font-bold">
               NAME
             </span>
           </h1>

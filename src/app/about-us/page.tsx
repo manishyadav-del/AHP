@@ -98,7 +98,7 @@ const AboutUsPage: React.FC = () => {
                 alt="Image of a healthcare professional on a video call"
                 width={600}
                 height={400}
-                className="rounded-lg shadow-lg object-cover w-full h-auto"
+                className="rounded-lg shadow-lg object-cover w-full h-full object-top"
               />
             </div>
           </div>
@@ -126,7 +126,7 @@ const AboutUsPage: React.FC = () => {
                         alt={blog.blog_title}
                         width={400}
                         height={250}
-                        className="w-full h-48 object-cover"
+                        className="w-full h-full object-cover object-top"
                       />
                     </Link>
                     <div className="p-5 flex flex-col justify-between">
