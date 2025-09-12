@@ -51,17 +51,30 @@ export async function POST(request: Request) {
 }
 
 
-export async function GET() {
+export async function GET(request: Request) {
+  const {searchParams} = new URL(request.url);
+  const title = searchParams.get('title');
+  const category = searchParams.get('category');
   try {
-    const [rows] = await pool.query(`
+    let query =`
       SELECT 
         b.*, 
         c.category_name 
       FROM blogs b
       JOIN blog_category c ON b.blog_category_id = c.category_id
       WHERE status = '1'
-    `);
+    `;
+    const params = [];
 
+    if (title) {
+      query += ` AND b.blog_title LIKE ?`;
+      params.push(`%${title}%`);
+    }
+    if (category) {
+      query += ` AND c.category_name = ?`;
+      params.push(category);
+    }
+    const [rows] = await pool.query(query, params);
     return NextResponse.json(rows);
   } catch (error) {
     console.error('Error fetching blogs:', error);

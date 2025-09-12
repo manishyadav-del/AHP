@@ -81,7 +81,7 @@ const ContactUsPage: React.FC = () => {
     fetchMagazines();
   }, []);
 
-  
+
   // The empty dependency array ensures this effect runs only once on mount
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -128,7 +128,7 @@ const ContactUsPage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-gray-50 min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className=" min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       {showSuccessMessage && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg shadow-xl z-50 animate-fadeInOut">
           Thank you for your message! We will get back to you shortly.
@@ -137,7 +137,7 @@ const ContactUsPage: React.FC = () => {
 
       <div className="container mx-auto max-w-[1400px] flex flex-col lg:flex-row gap-3">
 
-        <main className="flex-1 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100">
+        <main className="flex-1 bg-white p-8 md:p-12 lg:p-16 ">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <div className="mb-8">
@@ -202,7 +202,7 @@ const ContactUsPage: React.FC = () => {
               </button>
             </div>
 
-            
+
           </form>
 
           <div className="mt-12 text-sm text-gray-500 text-center">
@@ -212,7 +212,7 @@ const ContactUsPage: React.FC = () => {
           </div>
         </main>
 
-        <aside className="w-full lg:w-110 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 mt-8 lg:mt-0 border border-gray-100">
+        <aside className="w-full lg:w-110 bg-white rounded-2xl  p-8 md:p-12 lg:p-16 mt-8 lg:mt-0 ">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-4">Follow us</h2>
             <SocialIcons />
@@ -220,31 +220,40 @@ const ContactUsPage: React.FC = () => {
 
           <hr className="my-8 border-gray-200" />
 
-          
+
           {/* reacte post */}
-          <div>
+          <div className=''>
             <h2 className="text-2xl font-bold text-gray-800 mb-6">Recent Posts</h2>
             {isLoading ? (
               <p className="text-gray-500">Loading recent posts...</p>
             ) : error ? (
               <p className="text-red-500">{error}</p>
             ) : (
-              <ul className="space-y-4 font-bold ">
+              <section className="space-y-4 font-bold">
                 {magazines.slice(0, 4).map((post) => (
-                  <li key={post.blog_id}>
-                    <Link href={`/blogs/${post.blog_slug}`} className="flex flex-row items-stretch space-x-4 group">
-                      <div className="flex-shrink-0 w-24 h-24 md:w-32 md:h-32 rounded-md overflow-hidden">
+                  <div key={post.blog_id}>
+                    <Link
+                      href={`/blogs/${post.blog_slug}`}
+                      className="flex items-start space-x-3 group"
+                    >
+                      {/* Smaller image */}
+                      <div className="flex-shrink-0 w-16 h-16 rounded-md overflow-hidden">
                         <Image
                           src={post.blog_feature_image}
                           alt={post.blog_title}
-                          width={128}
-                          height={128}
-                          className="w-full object-contain transition-transform group-hover:scale-105"
+                          width={64}
+                          height={64}
+                          className="w-full h-full object-cover transition-transform group-hover:scale-105"
                         />
                       </div>
-                      <div className="flex flex-col">
-                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors mb-1">{post.blog_title}</h3>
-                        <div className='flex items-center text-xs text-gray-500 mb-2'>
+
+                      {/* Text block */}
+                      <div className="flex flex-col justify-center">
+                        <h3 className="text-sm font-semibold text-gray-900 group-hover:text-[#4ccbc4] transition-colors mb-1 line-clamp-2">
+                          {post.blog_title}
+                        </h3>
+
+                        <div className="flex items-center text-xs text-gray-500">
                           <svg
                             className="w-3 h-3 mr-1 text-gray-400"
                             xmlns="http://www.w3.org/2000/svg"
@@ -261,9 +270,10 @@ const ContactUsPage: React.FC = () => {
                         </div>
                       </div>
                     </Link>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </section>
+
             )}
           </div>
         </aside>

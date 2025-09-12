@@ -68,9 +68,9 @@ const AboutUsPage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-gray-50 min-h-screen py-21 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className=" min-h-screen py-21 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="container mx-auto max-w-[1400px] flex flex-col gap-12">
-        <main className="flex-1 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100">
+        <main className="flex-1 bg-white rounded-2xl p-8 md:p-12 lg:p-16">
           <Breadcrumbs breadcrumbs={breadcrumbs} />
 
           <div className="mb-1">

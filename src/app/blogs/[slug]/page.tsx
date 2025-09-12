@@ -98,8 +98,8 @@ const BlogPostPage = () => {
     ];
 
     return (
-        <div className="bg-gray-50 py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
-            <div className="container mx-auto max-w-[1400px] bg-white rounded-lg shadow-md p-8 md:p-12">
+        <div className="py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+            <div className="container mx-auto max-w-[1400px] bg-white p-8 md:p-12">
                 <div className="flex flex-col lg:flex-row gap-8">
                     {/* Main Blog Content (2/3) */}
                     <div className="w-full lg:w-2/3">
@@ -147,14 +147,14 @@ const BlogPostPage = () => {
                     <aside className="w-full lg:w-1/3 space-y-6">
                                 
                         {/* 👉 Ad Section */}
-                        <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 mb-2">
+                        <div className="bg-white rounded-lg shadow-sm p-4 mb-2">
                             <h2 className="text-sm font-semibold text-gray-700 mb-3">Advertisement</h2>
                             {/* Replace the below div with a real ad/image/script */}
                             <div className="w-full h-40 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-sm">
                                 Your Ad Here
                             </div>
                         </div>
-                        <div className="bg-gray-100 p-4 rounded-lg shadow-sm mt-8">
+                        <div className="p-4 rounded-lg mt-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4">Recommended</h2>
                             <ul className="space-y-4">
                                 {recommendedBlogs.length === 0 ? (

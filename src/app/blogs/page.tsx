@@ -4,6 +4,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 
 // Interface for a blog post
 interface BlogPost {
@@ -33,12 +34,18 @@ function stripHtml(html: string | undefined): string {
 }
 
 const BlogsPage: React.FC = () => {
+
+  const searchParams = useSearchParams();
+const searchTitle = searchParams.get('title') || '';
+
+
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [categories, setCategories] = useState<Category[]>([{ name: 'All', image: '' }]);
+  const [visibleCount, setVisibleCount] = useState(6);
 
 
   useEffect(() => {
@@ -95,14 +102,25 @@ const BlogsPage: React.FC = () => {
     }
   }, [blogs]);
 
+  const handleLoadMore = () => {
+    setVisibleCount(prev => prev + 6);
+  }
 
-  useEffect(() => {
-    setFilteredBlogs(
-      selectedCategory === 'All'
-        ? blogs
-        : blogs.filter(blog => blog.category_name === selectedCategory)
+useEffect(() => {
+  let updatedBlogs = blogs;
+
+  if (selectedCategory !== 'All') {
+    updatedBlogs = updatedBlogs.filter(blog => blog.category_name === selectedCategory);
+  }
+
+  if (searchTitle) {
+    updatedBlogs = updatedBlogs.filter(blog =>
+      blog.blog_title.toLowerCase().includes(searchTitle.toLowerCase())
     );
-  }, [blogs, selectedCategory]);
+  }
+
+  setFilteredBlogs(updatedBlogs);
+}, [blogs, selectedCategory, searchTitle]);
 
   // const breadcrumbs = [
   //   { name: 'Home', href: '/' },
@@ -110,19 +128,19 @@ const BlogsPage: React.FC = () => {
   // ];
 
   return (
-    <div className="bg-gray-50 min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
-      <div className="container mx-auto max-w-[1400px] flex flex-col gap-12">
-        <main className="flex-1 bg-white rounded-2xl shadow-2xl p-8 md:p-12 lg:p-16 border border-gray-100 ">
+    <div className="min-h-screen py-24 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+      <div className="w-full max-w-[1500px] mx-auto flex flex-col gap-12">
+        <main className="flex-1 bg-white rounded-2xl p-6 sm:p-8 md:p-12 lg:p-16">
 
           {/* Category Filter Section */}
           {/* <div className="h-[50vh] mb-8 max-w-6xl mx-auto px-4 flex flex-col justify-center"> */}
-            {/* 🔼 Bigger Heading */}
-            {/* <div className="justify-center text-center mb-10 font-bold">
+          {/* 🔼 Bigger Heading */}
+          {/* <div className="justify-center text-center mb-10 font-bold">
               <p className="text-2xl sm:text-3xl text-gray-700">Explore within...</p>
             </div> */}
 
-            {/* 🔼 Bigger Buttons with More Padding */}
-            {/* <div className="flex flex-wrap gap-6 justify-center">
+          {/* 🔼 Bigger Buttons with More Padding */}
+          {/* <div className="flex flex-wrap gap-6 justify-center">
               {categories.map((category, index) => (
                 <button
                   key={index}
@@ -164,7 +182,7 @@ const BlogsPage: React.FC = () => {
           </div>
           <section className="mb-8">
             {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
@@ -185,78 +203,91 @@ const BlogsPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {filteredBlogs.map((blog) => (
-                  <div
-                    key={blog.blog_id}
-                    className="bg-[#f7f9fc] rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col"
-                  >
-                    {/* Image Section */}
-                    <Link href={`/blogs/${blog.blog_slug}`} className="block">
-                      <div className="overflow-hidden rounded-xl shadow-md">
-                        <Image
-                          src={blog.blog_feature_image}
-                          alt={blog.blog_title}
-                          width={800}
-                          height={500}
-                          className="w-full h-fit object-cover rounded-xl"
-                        />
-                      </div>
-
-                    </Link>
-
-                    {/* Content Section */}
-                    <div className="p-6 flex flex-col justify-between flex-grow">
-                      {/* Category name */}
-                      <div className="text-sm text-gray-500 mb-2">by {blog.category_name}</div>
-
-                      {/* Tag / Title */}
-                      <Link href={`/blogs/${blog.blog_slug}`} className="block mb-3">
-                        <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-[#4ccbc4] transition-colors">
-                          {blog.blog_title}
-                        </h3>
-                      </Link>
-
-                      {/* Blog Content (cleaned from HTML) */}
-                      <p className="text-sm text-gray-700 mb-4">
-                        {stripHtml(blog.blog_content).slice(0, 160)}...
-                      </p>
-
-                      {/* Meta info + Read more */}
-                      <div className="mt-auto flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-gray-500 space-y-2 sm:space-y-0">
-                        <div className="flex items-center space-x-4">
-                          {/* Author icon */}
-                          <span className="flex items-center">
-                            <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                            </svg>
-                            {blog.blog_author}
-                          </span>
-
-                          {/* Date icon */}
-                          <span className="flex items-center">
-                            <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                              <path
-                                fill="currentColor"
-                                d="M12 8a1 1 0 011 1v3.586l2.707 2.707a1 1 0 01-1.414 1.414l-3-3A1 1 0 0111 13V9a1 1 0 011-1zm0-6C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z"
-                              />
-                            </svg>
-                            {blog.formatted_blog_date}
-                          </span>
+              <>
+                <div className="grid grid-cols md:grid-cols-3 gap-8">
+                  {filteredBlogs.slice(0, visibleCount).map((blog) => (
+                    <div
+                      key={blog.blog_id}
+                      className="bg-[#f7f9fc] rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 flex flex-col"
+                    >
+                      {/* Image Section */}
+                      <Link href={`/blogs/${blog.blog_slug}`} className="block">
+                        <div className="overflow-hidden rounded-xl shadow-md">
+                          <Image
+                            src={blog.blog_feature_image}
+                            alt={blog.blog_title}
+                            width={800}
+                            height={500}
+                            className="w-full h-fit object-cover rounded-xl"
+                          />
                         </div>
 
-                        {/* Read More Button */}
-                        <Link
-                          href={`/blogs/${blog.blog_slug}`}
-                          className="inline-block px-4 py-2 text-sm font-semibold text-white bg-[#4ccbc4] rounded-md hover:bg-gray-700 transition-colors"
-                        >
-                          READ MORE
+                      </Link>
+
+                      {/* Content Section */}
+                      <div className="p-6 flex flex-col justify-between flex-grow">
+                        {/* Category name */}
+                        <div className="text-sm text-gray-500 mb-2">by {blog.category_name}</div>
+
+                        {/* Tag / Title */}
+                        <Link href={`/blogs/${blog.blog_slug}`} className="block mb-3">
+                          <h3 className="text-xl font-bold text-gray-900 leading-tight hover:text-[#4ccbc4] transition-colors">
+                            {blog.blog_title}
+                          </h3>
                         </Link>
+
+                        {/* Blog Content (cleaned from HTML) */}
+                        <p className="text-sm text-gray-700 mb-4">
+                          {stripHtml(blog.blog_content).slice(0, 160)}...
+                        </p>
+
+                        {/* Meta info + Read more */}
+                        <div className="mt-auto flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-gray-500 space-y-2 sm:space-y-0">
+                          <div className="flex items-center space-x-4">
+                            {/* Author icon */}
+                            <span className="flex items-center">
+                              <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                              </svg>
+                              {blog.blog_author}
+                            </span>
+
+                            {/* Date icon */}
+                            <span className="flex items-center">
+                              <svg className="w-4 h-4 mr-1 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                  fill="currentColor"
+                                  d="M12 8a1 1 0 011 1v3.586l2.707 2.707a1 1 0 01-1.414 1.414l-3-3A1 1 0 0111 13V9a1 1 0 011-1zm0-6C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z"
+                                />
+                              </svg>
+                              {blog.formatted_blog_date}
+                            </span>
+                          </div>
+
+                          {/* Read More Button */}
+                          <Link
+                            href={`/blogs/${blog.blog_slug}`}
+                            className="inline-block px-4 py-2 text-sm font-semibold text-white bg-[#4ccbc4] rounded-md hover:bg-gray-700 transition-colors"
+                          >
+                            READ MORE
+                          </Link>
+                        </div>
                       </div>
                     </div>
+                  ))}
+                </div>
+
+                {visibleCount < filteredBlogs.length && (
+                  <div className="flex justify-center mt-8">
+                    <button
+                      onClick={handleLoadMore}
+                      className="px-6 py-2 bg-[#4ccbc4] text-white rounded-full hover:bg-blue-500 transition duration-300"
+                    >
+                      Load More
+                    </button>
                   </div>
-                ))}
-              </div>
+                )}
+              </>
 
             )}
           </section>
@@ -264,7 +295,7 @@ const BlogsPage: React.FC = () => {
           {/* recent post */}
 
           {selectedCategory === 'All' && (
-            <section className="mt-12 max-w-7xl mx-auto px-4">
+            <section className="mt-12 max-w-[1400px] mx-auto px-4">
               <h2 className="text-3xl font-bold text-gray-900 mb-1">Recent posts</h2>
               <p className="text-sm font-medium text-gray-900 mb-6">Don&apos;t miss the latest trends</p>
 
@@ -298,8 +329,8 @@ const BlogsPage: React.FC = () => {
 
                         </div>
                         <Link
-                        href={`/blogs/${blog.blog_slug}`} 
-                        className="text-sm text-gray-400 hover:text-[#4ccbc4]">
+                          href={`/blogs/${blog.blog_slug}`}
+                          className="text-sm text-gray-400 hover:text-[#4ccbc4]">
                           Read more
                         </Link>
                       </div>

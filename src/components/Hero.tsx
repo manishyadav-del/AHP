@@ -50,47 +50,45 @@ const Hero = () => {
     };
 
     return (
-        <div className="h-[calc(100vh-10px)] flex items-center mt-45 pb-30 justify-center px-2 sm:px-4 lg:px-8 font-sans antialiased">
+        <div className="h-[calc(100vh-10px)] flex items-center mt-40 pb-22 justify-center px-2 sm:px-4 lg:px-8 font-sans antialiased">
             {/* ✅ HERO SLIDER */}
             <section
-                className="w-full max-w-[1400px] py-0 bg-cover bg-center relative"
+                className="w-screen h-screen py-0 bg-cover bg-center relative"
                 style={{
                     backgroundImage: blogs.length > 0 ? `url(${blogs[currentSlide]?.blog_feature_image})` : 'none',
                 }}
             >
                 <Slider {...sliderSettings}>
                     {blogs.slice(0, 4).map((blog) => (
-                        <div key={blog.blog_id} className="px-2 md:px-4 h-screen flex items-center justify-center">
+                        <div key={blog.blog_id} className="h-[100vh] flex items-center justify-center py-56 bg-black/50">
                             <div className="rounded-xl overflow-hidden transition-all duration-300 flex flex-col justify-center items-center">
-                                {/* ✅ Content Section */}
-                                <div className="p-6 flex flex-col justify-between flex-grow w-full">
-                                    <div className="text-sm text-gray-900 mb-2">
+                                <div className="p-6 text-center max-w-6xl w-full flex flex-col items-center justify-center">
+                                    <div className="text-2xl text-white/80 mb-2">
                                         by {blog.category_name}
                                     </div>
 
                                     <Link href={`/blogs/${blog.blog_slug}`} className="block mb-3">
-                                        <h3 className="text-2xl font-bold text-gray-900 leading-tight hover:text-[#4ccbc4] transition-colors">
+                                        <h3 className="text-4xl font-bold text-white/80 leading-tight hover:text-[#4ccbc4] transition-colors">
                                             {blog.blog_tag}
                                         </h3>
                                     </Link>
 
-                                    <p className="text-sm text-gray-900 mb-4">
+                                    <p className="text-2xl text-white/80 mb-4">
                                         {stripHtml(blog.blog_content).slice(0, 160)}...
                                     </p>
 
-                                    <div className="mt-auto ">
-                                        <Link
-                                            href={`/blogs/${blog.blog_slug}`}
-                                            className="inline-block px-4 py-2 text-sm font-semibold text-white bg-[#4ccbc4] rounded-md hover:bg-gray-700 transition-colors"
-                                        >
-                                            READ MORE
-                                        </Link>
-                                    </div>
+                                    <Link
+                                        href={`/blogs/${blog.blog_slug}`}
+                                        className="inline-block px-4 py-2 text-xl font-semibold text-white bg-[#4ccbc4] rounded-md hover:bg-gray-700 transition-colors"
+                                    >
+                                        READ MORE
+                                    </Link>
                                 </div>
                             </div>
                         </div>
                     ))}
                 </Slider>
+
             </section>
         </div>
     );

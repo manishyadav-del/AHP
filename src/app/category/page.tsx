@@ -50,9 +50,9 @@ const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-gray-50 min-h-screen pt-0 px-2 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className=" pt-0 px-2 sm:px-6 lg:px-8 font-sans antialiased">
       {/* Heading */}
-      <div className="h-screen mb-4 max-w-[1400px] mx-auto px-4 flex-col justify-center ">
+      <div className="mb-0 max-w-[1400px] mx-auto px-4 flex-col justify-center ">
         <div className=" text-center mb-10">
           <p className="text-lg text-gray-500">Explore within...</p>
           <h1 className="text-3xl md:text-4xl font-bold mt-2">
@@ -64,7 +64,7 @@ const HomePage: React.FC = () => {
         </div>
 
         {/* Categories Grid */}
-        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="max-screen mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
           {categories.map((category) => (
             <Link
               key={category.name}
