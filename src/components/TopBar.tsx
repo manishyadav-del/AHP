@@ -3,13 +3,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { useDispatch } from 'react-redux';
-import { logout } from '@/redux/actions/action'; // This path is crucial.
+import { useAppDispatch } from '@/redux/hooks';
+// Import the correct logout action (update the name if needed)
+import { logout } from '@/redux/actions/action';
+// If 'logoutAction' is correct, ensure it is exported from the module
+ // ✅ Import typed dispatch
+
 
 const TopBar: React.FC = () => {
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false);
   const router = useRouter();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch(); // ✅ Typed for thunk support
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const handleProfileClick = (): void => {
@@ -43,8 +47,7 @@ const TopBar: React.FC = () => {
         credentials: 'include',
       });
       if (response.ok) {
-        // Correctly dispatching the action
-        dispatch(logout()); 
+        dispatch(logout()); // ✅ Dispatch logout thunk
         router.push('/dashboard/login');
       } else {
         alert('Logout failed');

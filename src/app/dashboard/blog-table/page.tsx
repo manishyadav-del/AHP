@@ -96,7 +96,7 @@ export default function BlogTable() {
 
     const deleteBlog = async (blog_slug: string) => {
         try {
-            const response = await fetch(`/api/dashboard/blog/delete-blog/${blog_slug}`, {
+            const response = await fetch(`/api/dashboard/blog/delete-blogs/${blog_slug}`, {
                 method: 'DELETE',
             });
 

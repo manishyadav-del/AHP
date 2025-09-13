@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 import { serverUrl } from '@/lib/config';
 
@@ -34,7 +35,7 @@ export interface Blog {
   id: string;
   title: string;
   description: string;
-  [key: string]: any; // extendable for unknown fields
+  [key: string]: unknown; // extendable for unknown fields
 }
 
 // ================= Action Creators =================
@@ -61,7 +62,7 @@ export const logout = () => ({
 // --- Edit User ---
 export const editUserProfile =
   (id: string, updatedData: Record<string, string | Blob>) =>
-  async (dispatch: (action: { type: string; payload: any }) => void) => {
+  async (dispatch: (action: { type: string; payload: unknown }) => void) => {
     try {
       const formData = new FormData();
       for (const key in updatedData) {
@@ -96,13 +97,13 @@ export const fetchBlogsFailure = (error: string) => ({
 });
 
 export const fetchBlogs =
-  () => async (dispatch: (action: { type: string; payload?: any }) => void) => {
+  () => async (dispatch: (action: { type: string; payload?: Blog[] | string }) => void) => {
     dispatch(fetchBlogsRequest());
     try {
       const response = await axios.get(`${serverUrl}/blog/fetchblog`);
       dispatch(fetchBlogsSuccess(response.data));
-    } catch (error: any) {
-      dispatch(fetchBlogsFailure(error.message));
+    } catch (error) {
+      dispatch(fetchBlogsFailure('Failed to fetch blogs'));
     }
   };
 

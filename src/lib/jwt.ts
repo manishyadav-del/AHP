@@ -8,6 +8,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET_KEY as string);
 export interface AuthPayload extends JWTPayload {
   id: number;
   email: string;
+  role: string;
 }
 
 export async function signToken(payload: AuthPayload): Promise<string> {

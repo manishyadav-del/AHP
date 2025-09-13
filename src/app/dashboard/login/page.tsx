@@ -1,5 +1,5 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
 interface Message {
@@ -14,7 +14,7 @@ const App: React.FC = () => {
   const [password, setPassword] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [loginMessage, setLoginMessage] = useState<Message | null>(null);
-
+  const router = useRouter();
   const [resetEmail, setResetEmail] = useState<string>("");
   const [resetMessage, setResetMessage] = useState<Message | null>(null);
   const [resetLoading, setResetLoading] = useState<boolean>(false);
@@ -48,15 +48,27 @@ const App: React.FC = () => {
       const data = await res.json();
 
       if (res.ok) {
-        const statusRes = await fetch("/api/dashboard/admin/status-admin");
+        const statusRes = await fetch("/api/dashboard/admin/status-admin", {
+          credentials: "include",
+        });
         const statusData = await statusRes.json();
 
         if (statusData.isAuthenticated) {
-          console.log("Authentication successful! User ID:", statusData.user.id);
+          console.log("Authentication successful! User ID:", statusData.user.email);
           setLoginMessage({
             type: "success",
             text: "Login successful. Redirecting...",
+
           });
+          router.push("/dashboard"); // ✅ Correct
+          if (res.ok && data?.user?.email) {
+            setLoginMessage({
+              type: "success",
+              text: "Login successful. Redirecting...",
+            });
+           
+          }
+
         } else {
           setErrors("Authentication failed. Please try again.");
         }
@@ -184,22 +196,20 @@ const App: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-3 font-bold rounded-xl transition-all duration-300 shadow-lg ${
-                  loading
+                className={`w-full py-3 font-bold rounded-xl transition-all duration-300 shadow-lg ${loading
                     ? "bg-gray-400 cursor-not-allowed"
                     : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700"
-                }`}
+                  }`}
               >
                 {loading ? "Signing In..." : "Sign In"}
               </button>
 
               {(errors || loginMessage) && (
                 <div
-                  className={`mt-4 p-3 text-sm rounded-lg text-center ${
-                    errors
+                  className={`mt-4 p-3 text-sm rounded-lg text-center ${errors
                       ? "bg-red-100 text-red-700"
                       : "bg-green-100 text-green-700"
-                  }`}
+                    }`}
                 >
                   {errors || loginMessage?.text}
                 </div>
@@ -240,22 +250,20 @@ const App: React.FC = () => {
               <button
                 type="submit"
                 disabled={resetLoading}
-                className={`w-full py-3 font-bold rounded-xl transition-all duration-300 shadow-lg ${
-                  resetLoading
+                className={`w-full py-3 font-bold rounded-xl transition-all duration-300 shadow-lg ${resetLoading
                     ? "bg-gray-400 cursor-not-allowed"
                     : "bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700"
-                }`}
+                  }`}
               >
                 {resetLoading ? "Sending..." : "Send Reset Link"}
               </button>
 
               {resetMessage && (
                 <div
-                  className={`mt-4 p-3 text-sm rounded-lg text-center ${
-                    resetMessage.type === "success"
+                  className={`mt-4 p-3 text-sm rounded-lg text-center ${resetMessage.type === "success"
                       ? "bg-green-100 text-green-700"
                       : "bg-red-100 text-red-700"
-                  }`}
+                    }`}
                 >
                   {resetMessage.text}
                 </div>

@@ -1,51 +1,56 @@
-// Path: src/app/api/admin/login/route.ts
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import db from '../../../../../lib/db';
 import bcrypt from 'bcryptjs';
 import { signToken } from '@/lib/jwt';
-import { cookies } from 'next/headers';
+
+interface Admin {
+  id: number;
+  email: string;
+  password: string;
+  // Add other fields as necessary
+}
 
 export async function POST(request: NextRequest) {
   try {
     const { email, password }: { email: string; password: string } = await request.json();
 
     // Query DB
-    const [rows] = await db.query<any[]>(
-      'SELECT * FROM `admin` WHERE `email` = ?',
-      [email]
-    );
-
-    const admin = rows[0];
+    const [rows] = await db.query('SELECT * FROM `admin` WHERE `email` = ?', [email]);
+    const admin = (rows as Admin[])[0];
 
     // Invalid credentials
     if (!admin || !(await bcrypt.compare(password, admin.password))) {
-      return NextResponse.json(
-        { error: 'Invalid credentials' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
     }
 
     // Create JWT
-    const token = await signToken({ id: admin.id, email: admin.email });
+    const token = await signToken({ id: admin.id, email: admin.email, role: 'dashboard' });
+    console.log('Generated token:', token);
 
-    // Set cookie
-    (await
-          // Set cookie
-          cookies()).set('auth_token', token, {
+    const response = NextResponse.json({
+      message: 'Login successful',
+      user: {
+        id: admin.id,
+        email: admin.email,
+        route: '/dashboard',
+      },
+    }, { status: 200 });
+
+    response.cookies.set('admin_auth_token', token, {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 3, // 3 hours
-      // secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 3,
+      // secure: process.env.NODE_ENV === 'production', // uncomment later
     });
 
-    return NextResponse.json({ message: 'Login successful' }, { status: 200 });
+    console.log('Cookie set with token');
+    return response;
+
+
   } catch (error) {
     console.error('Login Error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

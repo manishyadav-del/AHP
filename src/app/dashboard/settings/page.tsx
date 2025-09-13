@@ -44,8 +44,12 @@ const SettingsPage = () => {
         if (data.image) {
           setPhoto(data.image); // Set user profile image
         }
-      } catch (err: any) {
-        setAdminError(err.message || 'Error fetching admin user');
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setAdminError(err.message);
+        } else {
+          setAdminError('Error fetching admin user');
+        }
       } finally {
         setAdminLoading(false);
       }
@@ -95,8 +99,12 @@ const SettingsPage = () => {
       if (!response.ok) throw new Error(result.error || 'Failed to update');
 
       alert('Profile updated successfully!');
-    } catch (err: any) {
-      alert(err.message || 'Error updating profile');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message || 'Error updating profile');
+      } else {
+        alert('Error updating profile');
+      }
     }
   };
 

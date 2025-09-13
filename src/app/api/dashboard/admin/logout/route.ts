@@ -9,7 +9,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   );
 
   // Destroy the cookie
-  destroyCookie({ res }, 'auth_token', { path: '/dashboard/login' });
+  destroyCookie({ res }, 'admin_auth_token', { path: '/dashboard/login' });
 
   return res;
 }

@@ -1,51 +1,38 @@
-// Path: app/api/auth/route.ts
 import { NextResponse } from 'next/server';
-import jwt, { JwtPayload } from 'jsonwebtoken';
 import { cookies } from 'next/headers';
+import jwt, { JwtPayload } from 'jsonwebtoken';
 
 interface DecodedUser extends JwtPayload {
-  userId: string;
-  name: string;
-  role: string;
+  id: number;
+  email: string;
 }
 
-export async function GET(): Promise<NextResponse> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('auth_token');
+export async function GET() {
+  const cookieStore = cookies();
+  const token = (await cookieStore).get('admin_auth_token');
 
   if (!token) {
     return NextResponse.json({ isAuthenticated: false, user: null });
   }
 
-  if (!process.env.JWT_SECRET_KEY) {
-    console.error('JWT_SECRET_KEY is not set in environment variables');
+  const secret = process.env.JWT_SECRET_KEY;
+
+  if (!secret) {
+    console.error('JWT_SECRET_KEY is not defined');
     return NextResponse.json({ isAuthenticated: false, user: null });
   }
 
   try {
-    const decoded = jwt.verify(
-      token.value,
-      process.env.JWT_SECRET_KEY
-    ) as DecodedUser;
+    const decoded = jwt.verify(token.value, secret) as DecodedUser;
 
     const user = {
-      id: decoded.userId,
-      name: decoded.name,
-      role: decoded.role,
+      id: decoded.id,
+      email: decoded.email,
     };
 
     return NextResponse.json({ isAuthenticated: true, user });
   } catch (error) {
-    console.error('JWT verification error:', error);
+    console.error('JWT verification failed:', error);
     return NextResponse.json({ isAuthenticated: false, user: null });
   }
-}
-export interface Magazine {
-  magazine_id: number;
-  magazine_title: string;
-  magazine_description: string;
-  magazine_pdf_url: string;
-  magazine_cover_image: string;
-  created_at: string;
-  MagCloudLink: string;
 }
