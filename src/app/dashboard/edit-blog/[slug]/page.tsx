@@ -27,12 +27,12 @@ interface BlogForm {
 }
 
 export default function EditBlogPage() {
-    const editorConfig = {
+    const editorConfig: any = {
         readonly: false,
         toolbar: true,
         spellcheck: true,
         language: 'en',
-        toolbarButtonSize: 'middle',
+        toolbarButtonSize: "small",
         showCharsCounter: true,
         showWordsCounter: true,
         showXPathInStatusbar: false,
@@ -44,6 +44,7 @@ export default function EditBlogPage() {
         width: '100%',
         minHeight: 300,
     };
+
 
     const params = useParams();
     const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug || '';
@@ -81,12 +82,29 @@ export default function EditBlogPage() {
 
                 const blogData = await res.json();
 
-                let date = '', time = '';
-                if (blogData.blog_date_time) {
-                    const dateTime = new Date(blogData.blog_date_time);
-                    date = dateTime.toISOString().split('T')[0];
-                    time = dateTime.toTimeString().split(' ')[0].substring(0, 5);
+                let date = "";
+                let time = "";
+
+                if (blogData.blog_date) {
+                    // MySQL DATE or DATETIME → ensure YYYY-MM-DD
+                    const d = new Date(blogData.blog_date);
+                    if (!isNaN(d.getTime())) {
+                        date = d.toISOString().split("T")[0]; // ✅ "YYYY-MM-DD"
+                    } else {
+                        // if it's already in "YYYY-MM-DD"
+                        date = blogData.blog_date;
+                    }
                 }
+
+                if (blogData.blog_timestamp) {
+                    const ts = new Date(blogData.blog_timestamp);
+                    if (!isNaN(ts.getTime())) {
+                        time = ts.toTimeString().split(" ")[0].substring(0, 5); // ✅ "HH:mm"
+                    }
+                }
+
+
+
 
                 setForm({
                     blogTitle: blogData.blog_title || '',
@@ -176,8 +194,9 @@ export default function EditBlogPage() {
         formData.append('blogCategory', category);
         formData.append('blogDescription', description);
         formData.append('blogContent', content);
-        formData.append('blogDate', date);
-        formData.append('blogTime', time);
+        formData.append('blog_date', date);
+        formData.append('blog_time', time);
+
 
         const finalSlug =
             form.blogSlug.trim() === ''

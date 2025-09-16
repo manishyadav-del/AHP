@@ -20,7 +20,7 @@ interface Magazine {
 
 export async function GET(_req: NextRequest) {
   try {
-    const sql = `SELECT * FROM magazines ORDER BY magazine_date DESC`;
+    const sql = `SELECT * FROM magazines WHERE status = 1 ORDER BY magazine_date DESC`;
     const [rows] = (await db.query(sql)) as [Magazine[], unknown];
 
     return NextResponse.json(rows);

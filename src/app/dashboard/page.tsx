@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import "react-toastify/dist/ReactToastify.css";
 import { FaEdit, FaEye, FaTrash } from "react-icons/fa";
-
 import DashboardLayout from "@/components/DashboardLayout";
 import { setAuth, logout } from "@/redux/actions/action";
 
@@ -166,7 +165,7 @@ const DashboardHome: React.FC = () => {
   const deleteBlog = async (slug: string) => {
     try {
       const response = await fetch(
-        `/api/dashboard/delete-blogs/${slug}`,
+        `/api/dashboard/blog/delete-blogs/${slug}`,
         {
           method: "DELETE",
           credentials: "include",
@@ -271,8 +270,8 @@ const DashboardHome: React.FC = () => {
                     <td className="py-2 px-2">{blog.blog_title}</td>
                     <td className="py-2 px-2">
                       <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-                        {blog.blog_timestamp
-                          ? new Date(blog.blog_timestamp).toLocaleDateString(
+                        {blog.blog_date
+                          ? new Date(blog.blog_date).toLocaleDateString(
                               "en-GB"
                             )
                           : blog.formatted_blog_date ??

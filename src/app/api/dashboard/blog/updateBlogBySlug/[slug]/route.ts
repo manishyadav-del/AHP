@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import db from '../../../../../../lib/db';
 import { uploadToS3 } from '@/utils/s3Utility';
+import { ResultSetHeader } from 'mysql2';
 
 interface UpdateBlogData {
   blogTitle: string | null;
@@ -50,7 +51,8 @@ async function updateBlogBySlug(slug: string, data: UpdateBlogData): Promise<boo
       slug,
     ];
 
-    const [result] = await db.query<{ affectedRows: number }>(sql, params);
+    // ✅ Correct typing for UPDATE query
+    const [result] = await db.query<ResultSetHeader>(sql, params);
     return result.affectedRows > 0;
   } catch (error) {
     console.error('Update failed:', error);
