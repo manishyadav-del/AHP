@@ -1,9 +1,7 @@
 'use client';
-
 import React, { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
-
 
 const CookieConsent = () => {
   const [showBanner, setShowBanner] = useState(false);
@@ -15,10 +13,33 @@ const CookieConsent = () => {
     }
   }, []);
 
-  const acceptCookies = () => {
+  const acceptCookies = async () => {
     Cookies.set('cookieConsent', 'accept', { expires: 365 });
     setShowBanner(false);
+
+    try {
+      const res = await fetch('/api/cookies', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          consent: true,
+          name: 'cookies',
+          value: 'accepted',
+          domain: window.location.hostname,
+          expires: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        }),
+
+      });
+      const data = await res.json();
+      console.log('Consent saved:', data);
+
+    } catch (error) {
+      console.error('Error saving consent:', error)
+    }
   };
+
 
   if (!showBanner) return null;
 
@@ -36,7 +57,7 @@ const CookieConsent = () => {
           Ok
         </button>
         <Link
-          href="/publication"
+          href="/"
           className="bg-lime-400 hover:bg-blue-600 text-white px-3 py-1 rounded transition"
         >
           Privacy policy

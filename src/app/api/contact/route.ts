@@ -1,0 +1,50 @@
+import { NextResponse } from 'next/server';
+import pool from '@/lib/db'; // make sure your DB connection is correctly exported here
+import { sendMail } from '@/lib/mail';
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { name, email, message } = body;
+
+    // Validate input
+    if (!name || !email || !message) {
+      return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
+    }
+
+    // Insert into DB
+    await pool.query(
+      'INSERT INTO contact (name, email, message) VALUES (?, ?, ?)',
+      [name, email, message]
+    );
+
+    // Send confirmation email to the user
+    try {
+      await sendMail({
+        to: email,
+        subject: 'Thank you for contacting A Health Place',
+        body: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+            <h2 style="color: #4ccbc4; text-align: center;">Thank You for Reaching Out!</h2>
+            <p>Dear ${name},</p>
+            <p>Thank you for contacting A Health Place. We have received your message and will get back to you as soon as possible.</p>
+            <p><strong>Your Message:</strong></p>
+            <p style="background-color: #f9f9f9; padding: 10px; border-radius: 5px;">${message.replace(/\n/g, '<br>')}</p>
+            <p>If you have any urgent questions, feel free to reply to this email.</p>
+            <p>Best regards,<br>The A Health Place Team</p>
+            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+            <p style="font-size: 12px; color: #666; text-align: center;">This is an automated response. Please do not reply to this email.</p>
+          </div>
+        `,
+      });
+    } catch (emailError) {
+      console.error('Failed to send confirmation email:', emailError);
+      // Don't fail the request if email fails, but log it
+    }
+
+    return NextResponse.json({ success: true, message: 'Submission saved successfully.' });
+  } catch (error) {
+    console.error('Error saving contact form:', error);
+    return NextResponse.json({ error: 'Server error'}, { status: 500 });
+  }
+}

@@ -13,8 +13,8 @@ export const fetchBlogs = createAsyncThunk(
       }
       const data = await response.json();
       return data;
-    } catch (error: any) {
-      return rejectWithValue(error.message);
+    } catch (error) {
+      return rejectWithValue({error: (error as Error).message});
     }
   }
 );
@@ -35,8 +35,8 @@ export const deleteBlog = createAsyncThunk(
           throw new Error('Failed to delete blog.');
         }
         return blogId;
-      } catch (error: any) {
-        return rejectWithValue(error.message);
+      } catch (error) {
+        return rejectWithValue({error: (error as Error).message});
       }
     }
 );

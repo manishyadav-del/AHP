@@ -1,237 +1,352 @@
-"use client";
+'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useRef } from 'react';
+import DashboardLayout from '@/components/DashboardLayout';
 
-interface FormData {
-  blog_title: string;
-  blog_description: string;
-  blog_content: string;
-  blog_feature_image: string;
-  blog_author: string;
-  blog_tag: string;
-  blog_category_id: string;
-  blog_date: string;
+// ✅ Generate slug from title
+const generateSlug = (str: string): string => {
+  return str
+    .toLowerCase()
+    .replace(/'/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+};
+
+// ✅ Type definitions
+interface StatusMessage {
+  text: string;
+  type: 'success' | 'error' | '';
 }
 
-const AddBlogPage = () => {
-  const router = useRouter();
-  const [formData, setFormData] = useState<FormData>({
-    blog_title: '',
-    blog_description: '',
-    blog_content: '',
-    blog_feature_image: '',
-    blog_author: '',
-    blog_tag: '',
-    blog_category_id: '1', // Default to a category ID
-    blog_date: new Date().toISOString().slice(0, 10), // Default to current date
-  });
-  const [statusMessage, setStatusMessage] = useState<string>('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+interface BlogValues {
+  title: string;
+  tag: string;
+  image: File | string | null;
+  date: string;
+  time: string;
+  category: string;
+  author: string;
+  description: string;
+  content: string;
+  slug: string;
+}
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+interface Category {
+  category_id: string | number;
+  category_name: string;
+}
+
+const AddBlog = () => {
+  const [statusMessage, setStatusMessage] = useState<StatusMessage>({ text: '', type: '' });
+  const [loading, setLoading] = useState<boolean>(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  const [values, setValues] = useState<BlogValues>({
+    title: '',
+    tag: '',
+    image: null,
+    date: '',
+    time: '',
+    author: '',
+    category: '',
+    description: '',
+    content: '',
+    slug: '',
+  });
+
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch('/api/dashboard/blog_category');
+        const data: Category[] = await response.json();
+        if (response.ok) {
+          setCategories(data);
+        } else {
+          console.error('Failed to fetch categories');
+        }
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const image = e.target.files?.[0] ?? null;
+    setValues({ ...values, image });
+
+    if (image) {
+      const ext = image.name.split('.').pop()?.toLowerCase();
+      const validFormats = ['jpeg', 'jpg', 'png', 'webp'];
+
+      if (!validFormats.includes(ext || '')) {
+        setStatusMessage({ text: 'Invalid image format. Please use JPEG, JPG, PNG, or WebP.', type: 'error' });
+      } else if (image.size > 500 * 1024) {
+        setStatusMessage({ text: 'File size exceeds 500KB! Please upload a smaller image.', type: 'error' });
+      } else {
+        setStatusMessage({ text: '', type: '' });
+      }
+    }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>, postStatus: string | number) => {
     e.preventDefault();
-    setIsLoading(true);
-    setStatusMessage('');
 
-    // Basic validation
-    if (!formData.blog_title || !formData.blog_content || !formData.blog_author) {
-      setStatusMessage('Please fill out all required fields.');
-      setIsLoading(false);
+    const required: (keyof BlogValues)[] = ['title', 'image', 'date', 'author', 'category', 'description', 'content'];
+    const missingFields = required.filter((key) => !values[key] || values[key] === '');
+    if (missingFields.length > 0) {
+      setStatusMessage({ text: 'Please fill in all required fields.', type: 'error' });
       return;
     }
 
+    const finalSlug = values.slug ? values.slug : generateSlug(values.title);
+
+    if (statusMessage.type === 'error') {
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const response = await fetch('/api/dashboard/add-blog', {
+      const formData = new FormData();
+      formData.append('title', values.title);
+      formData.append('tag', values.tag);
+      formData.append('date', values.date);
+      formData.append('author', values.author);
+      formData.append('category', values.category);
+      formData.append('description', values.description);
+      formData.append('content', values.content);
+      formData.append('slug', finalSlug);
+      formData.append('status', String(postStatus));
+
+      if (values.image instanceof File) {
+        formData.append('image', values.image);
+      }
+
+      const response = await fetch('/api/dashboard/blog/add-blog', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        body: formData,
       });
 
-      if (response.ok) {
-        setStatusMessage('Blog post added successfully!');
-        setFormData({ // Reset form after success
-          blog_title: '',
-          blog_description: '',
-          blog_content: '',
-          blog_feature_image: '',
-          blog_author: '',
-          blog_tag: '',
-          blog_category_id: '1',
-          blog_date: new Date().toISOString().slice(0, 10),
-        });
-        // Optionally redirect the user
-        // router.push('/dashboard/blogs');
-      } else {
-        const result = await response.json();
-        setStatusMessage(`Error: ${result.message}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to post blog');
       }
-    } catch (error: any) {
-      console.error('Failed to submit form:', error);
-      // The `error` object from a network failure or JSON parse error will not have a `.message` property
-      // We can check if it's a TypeError and provide a more specific message
-      if (error instanceof TypeError && error.message.includes('fetch')) {
-        setStatusMessage('Network error: Unable to connect to the server. Please check your internet connection and try again.');
-      } else if (error instanceof SyntaxError) {
-        // This handles the case where the server returns HTML instead of JSON (the 404 case)
-        setStatusMessage('An unexpected error occurred: The server did not return a valid response. Please ensure your API route is correctly configured.');
-      } else {
-        setStatusMessage('An unexpected error occurred.');
-      }
+
+      setStatusMessage({ text: 'Blog posted successfully!', type: 'success' });
+      setValues({
+        title: '',
+        tag: '',
+        image: null,
+        date: '',
+        time: '',
+        author: '',
+        category: '',
+        description: '',
+        content: '',
+        slug: '',
+      });
+      if (imageInputRef.current) imageInputRef.current.value = '';
+
+    } catch (err: any) {
+      setStatusMessage({ text: err.message || 'Something went wrong.', type: 'error' });
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 font-sans">
-      <div className="w-full max-w-4xl bg-white rounded-lg shadow-md p-8 md:p-12">
-        <h2 className="text-3xl font-extrabold text-gray-900 text-center mb-8">
-          Add New Blog Post
-        </h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label htmlFor="blog_title" className="block text-sm font-medium text-gray-700">
-              Blog Title
-            </label>
-            <input
-              type="text"
-              name="blog_title"
-              id="blog_title"
-              value={formData.blog_title}
-              onChange={handleChange}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              required
-            />
+    <DashboardLayout>
+      <div className="px-4 sm:px-6 lg:px-8 py-8 text-black">
+        <div className="rounded border border-stroke bg-white shadow-md dark:border-strokedark dark:bg-boxdark">
+          <div className="border-b border-stroke py-5 px-6 dark:border-strokedark">
+            <h3 className="text-lg font-semibold text-black dark:text-white">Post a Blog</h3>
           </div>
 
-          <div>
-            <label htmlFor="blog_description" className="block text-sm font-medium text-gray-700">
-              Description
-            </label>
-            <textarea
-              name="blog_description"
-              id="blog_description"
-              rows={3}
-              value={formData.blog_description}
-              onChange={handleChange}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            ></textarea>
-          </div>
+          <form onSubmit={(e) => handleSubmit(e, '1')}>
+            <div className="p-6 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Blog Title</label>
+                  <input
+                    type="text"
+                    placeholder="Enter Title"
+                    value={values.title}
+                    onChange={(e) => setValues({ ...values, title: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Tags</label>
+                  <input
+                    type="text"
+                    placeholder="Enter Tags"
+                    value={values.tag}
+                    onChange={(e) => setValues({ ...values, tag: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                </div>
+              </div>
 
-          <div>
-            <label htmlFor="blog_content" className="block text-sm font-medium text-gray-700">
-              Blog Content
-            </label>
-            <textarea
-              name="blog_content"
-              id="blog_content"
-              rows={10}
-              value={formData.blog_content}
-              onChange={handleChange}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              required
-            ></textarea>
-          </div>
+              <div>
+                <label className="mb-2 block text-black dark:text-white">Manual Slug (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="Enter Slug"
+                  value={values.slug}
+                  onChange={(e) => setValues({ ...values, slug: e.target.value })}
+                  className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                />
+                <p className="text-sm text-gray-500 dark:text-gray-300">
+                  If left blank, a slug will be automatically generated from the title.
+                </p>
+              </div>
 
-          <div>
-            <label htmlFor="blog_feature_image" className="block text-sm font-medium text-gray-700">
-              Feature Image URL
-            </label>
-            <input
-              type="url"
-              name="blog_feature_image"
-              id="blog_feature_image"
-              value={formData.blog_feature_image}
-              onChange={handleChange}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            />
-          </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Feature Image</label>
+                  <input
+                    type="file"
+                    ref={imageInputRef}
+                    onChange={handleImageChange}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                  {statusMessage.type === 'error' && <p className="text-sm text-red-500 mt-2">{statusMessage.text}</p>}
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <label htmlFor="blog_author" className="block text-sm font-medium text-gray-700">
-                Author
-              </label>
-              <input
-                type="text"
-                name="blog_author"
-                id="blog_author"
-                value={formData.blog_author}
-                onChange={handleChange}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                required
-              />
+                <div className="grid grid-cols-2 gap-6">
+                  <div>
+                    <label className="mb-2 block text-black dark:text-white">Date</label>
+                    <input
+                      type="date"
+                      value={values.date}
+                      onChange={(e) => setValues({ ...values, date: e.target.value })}
+                      className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-black dark:text-white">Time</label>
+                    <input
+                      type="time"
+                      value={values.time}
+                      onChange={(e) => setValues({ ...values, time: e.target.value })}
+                      className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Blog Category</label>
+                  <select
+                    value={values.category}
+                    onChange={(e) => setValues({ ...values, category: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  >
+                    <option value="">Choose Category</option>
+                    {categories.map((cat) => (
+                      <option key={cat.category_id} value={cat.category_id}>
+                        {cat.category_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {/* ✅ New input for Blog Author */}
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Blog Author</label>
+                  <input
+                    type="text"
+                    placeholder="Enter Author Name"
+                    value={values.author}
+                    onChange={(e) => setValues({ ...values, author: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                </div>
+                <div>
+                  <label className="mb-2 block text-black dark:text-white">Description</label>
+                  <textarea
+                    rows={4}
+                    value={values.description}
+                    onChange={(e) => setValues({ ...values, description: e.target.value })}
+                    className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-black dark:text-white">Content</label>
+                <textarea
+                  rows={10}
+                  value={values.content}
+                  onChange={(e) => setValues({ ...values, content: e.target.value })}
+                  className="w-full rounded border border-stroke py-3 px-4 dark:border-form-strokedark dark:bg-form-input"
+                />
+              </div>
+
+              {statusMessage.text && (
+                <div
+                  className={`p-4 rounded-md ${statusMessage.type === 'success'
+                      ? 'bg-green-100 text-green-700'
+                      : 'bg-red-100 text-red-700'
+                    }`}
+                >
+                  {statusMessage.text}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-4 pt-4">
+                <button
+                  type="button"
+                  className="rounded border border-stroke py-2 px-6 text-black hover:bg-gray-100 dark:border-strokedark dark:text-white"
+                  onClick={() => {
+                    setValues({
+                      title: '',
+                      tag: '',
+                      image: null,
+                      date: '',
+                      time: '',
+                      author: '',
+                      category: '',
+                      description: '',
+                      content: '',
+                      slug: '',
+                    });
+                    if (imageInputRef.current) imageInputRef.current.value = '';
+                    setStatusMessage({ text: '', type: '' });
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  onClick={(e) => handleSubmit(e, 1)}
+                  className={`rounded bg-green-500 py-2 px-6 text-white hover:bg-opacity-90 ${loading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  disabled={loading}
+                >
+                  {loading ? 'Posting...' : 'Post'}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleSubmit(e, 0)}
+                  className={`rounded bg-gray-500 py-2 px-6 text-white hover:bg-opacity-90 ${loading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
+                  disabled={loading}
+                >
+                  {loading ? 'Saving...' : 'Save as Draft'}
+                </button>
+              </div>
             </div>
-            <div>
-              <label htmlFor="blog_tag" className="block text-sm font-medium text-gray-700">
-                Tags
-              </label>
-              <input
-                type="text"
-                name="blog_tag"
-                id="blog_tag"
-                value={formData.blog_tag}
-                onChange={handleChange}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="blog_category_id" className="block text-sm font-medium text-gray-700">
-                Category
-              </label>
-              <select
-                name="blog_category_id"
-                id="blog_category_id"
-                value={formData.blog_category_id}
-                onChange={handleChange}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-              >
-                {/* These are placeholder options. You should fetch real categories from your database. */}
-                <option value="1">Health & Wellness</option>
-                <option value="2">Men's Health</option>
-                <option value="3">Modern Health</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="blog_date" className="block text-sm font-medium text-gray-700">
-              Blog Date
-            </label>
-            <input
-              type="date"
-              name="blog_date"
-              id="blog_date"
-              value={formData.blog_date}
-              onChange={handleChange}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors disabled:opacity-50"
-          >
-            {isLoading ? 'Adding...' : 'Add Blog Post'}
-          </button>
-        </form>
-        {statusMessage && (
-          <div className={`mt-4 text-center text-sm font-medium ${statusMessage.startsWith('Error') ? 'text-red-600' : 'text-green-600'}`}>
-            {statusMessage}
-          </div>
-        )}
+          </form>
+        </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 };
 
-export default AddBlogPage;
+export default AddBlog;
