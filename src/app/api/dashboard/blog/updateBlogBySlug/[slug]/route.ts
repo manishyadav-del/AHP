@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import db from '../../../../../../lib/db';
+import { ResultSetHeader } from 'mysql2';
 import { uploadToS3 } from '@/utils/s3Utility';
 
 interface UpdateBlogData {
@@ -36,7 +37,6 @@ async function updateBlogBySlug(slug: string, data: UpdateBlogData): Promise<boo
     } else if (data.blogDate) {
       blogTimestamp = new Date(`${data.blogDate}T00:00:00`);
     }
-
     const params = [
       data.blogTitle,
       data.blogTag,
@@ -50,7 +50,8 @@ async function updateBlogBySlug(slug: string, data: UpdateBlogData): Promise<boo
       slug,
     ];
 
-    const [result] = await db.query<{ affectedRows: number }>(sql, params);
+    const [result] = await db.query<ResultSetHeader>(sql, params);
+    return result.affectedRows > 0;
     return result.affectedRows > 0;
   } catch (error) {
     console.error('Update failed:', error);

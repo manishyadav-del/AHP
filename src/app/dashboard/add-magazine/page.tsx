@@ -101,7 +101,7 @@ const MagazinePostForm = () => {
                 }
             }
 
-            const res = await fetch('/api/dashboard/add-magazine', {
+            const res = await fetch('/api/dashboard/magazine/add-magazine', {
                 method: 'POST',
                 body: formData,
             });

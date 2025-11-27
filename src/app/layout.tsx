@@ -48,7 +48,6 @@ export default function RootLayout({
         <ReduxProvider>
           {/* Add the Header component */}
           {!isDashboardRoute && <Header />}
-
           {/* The 'children' prop renders the content of the current page */}
           <main className="min-h-screen">
             {children}

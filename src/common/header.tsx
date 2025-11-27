@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation';
 const navLinks = [
   { name: 'HOME', href: '/' },
   { name: 'PUBLICATIONS', href: '/publication' },
-  { name: 'BLOGS', href: '/blogs' },
   { name: 'ABOUT US', href: '/about-us' },
   { name: 'CONTACT', href: '/contact' },
 ];
