@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     // Insert blog into the database
     await pool.execute(
       `INSERT INTO blogs (
-        blog_slug, blog_title, blog_description, blog_tag, blog_category_id, blog_feature_image, 
+        blog_slug, blog_title, blog_description, blog_tag, blog_category_id, blog_feature_image,
         blog_content, blog_author, blog_date, status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
@@ -57,12 +57,12 @@ export async function GET(request: Request) {
   const category = searchParams.get('category');
   try {
     let query =`
-      SELECT 
-        b.*, 
-        c.category_name 
+      SELECT
+        b.*,
+        c.category_name
       FROM blogs b
       JOIN blog_category c ON b.blog_category_id = c.category_id
-      WHERE status = '1'
+      WHERE b.status = '1'
     `;
     const params = [];
 
@@ -75,9 +75,9 @@ export async function GET(request: Request) {
       params.push(category);
     }
     const [rows] = await pool.query(query, params);
-    return NextResponse.json(rows);
+    return NextResponse.json(Array.isArray(rows) ? rows : []);
   } catch (error) {
     console.error('Error fetching blogs:', error);
-    return NextResponse.json({ error: 'Failed to fetch blogs'}, { status: 500 });
+    return NextResponse.json([], { status: 500 });
   }
 }
