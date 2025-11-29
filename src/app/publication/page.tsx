@@ -66,7 +66,6 @@ export default function PublicationsPage() {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
             {magazines.slice(0, visibleCount).map((mag) => {
-              const slug = mag.magazine_title.toLowerCase().replace(/\s+/g, '-');
 
               return (
                 <div key={mag.idMagazines} className="text-center">

@@ -1,6 +1,5 @@
 'use client';
 
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/common/footer";
@@ -24,10 +23,10 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const metadata: Metadata = {
-  title: "A Health Place",
-  description: "A free to use service for all your health information needs.",
-};
+// const metadata: Metadata = {
+//   title: "A Health Place",
+//   description: "A free to use service for all your health information needs.",
+// };
 
 
 export default function RootLayout({

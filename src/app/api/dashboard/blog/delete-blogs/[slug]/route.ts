@@ -4,15 +4,11 @@ import { NextResponse } from "next/server";
 import db from "@/lib/db";
 import { RowDataPacket } from "mysql2/promise";
 
-interface Params {
-  slug: string;
-}
-
 export async function DELETE(
   req: Request,
-  context: { params: Params }
+  context: { params: Promise<{ slug: string }> }
 ) {
-  const { slug } = context.params;
+  const { slug } = await context.params;
 
   if (!slug) {
     return NextResponse.json({ message: "Slug is required" }, { status: 400 });

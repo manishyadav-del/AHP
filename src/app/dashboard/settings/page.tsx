@@ -66,7 +66,7 @@ const SettingsPage = () => {
     };
 
     fetchAdminUser();
-  }, []);
+  }, [dispatch, router]);
 
   // Handle form input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

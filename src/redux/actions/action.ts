@@ -102,7 +102,7 @@ export const fetchBlogs =
     try {
       const response = await axios.get(`${serverUrl}/blog/fetchblog`);
       dispatch(fetchBlogsSuccess(response.data));
-    } catch (error) {
+    } catch {
       dispatch(fetchBlogsFailure('Failed to fetch blogs'));
     }
   };

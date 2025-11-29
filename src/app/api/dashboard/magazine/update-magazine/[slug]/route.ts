@@ -65,7 +65,7 @@ export async function PUT(request: Request) {
     }
 
     const sql = `
-      UPDATE magazines SET 
+      UPDATE magazines SET
         magazine_id = ?,
         magazine_title = ?,
         magazine_description = ?,
@@ -104,10 +104,11 @@ export async function PUT(request: Request) {
       { message: "Magazine updated successfully" },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error updating magazine:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { message: "Error updating magazine", error: error.message },
+      { message: "Error updating magazine", error: errorMessage },
       { status: 500 }
     );
   }

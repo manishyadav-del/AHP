@@ -33,16 +33,12 @@ async function getBlogBySlug(slug: string): Promise<Blog | null> {
   }
 }
 
-interface Params {
-  slug?: string;
-}
-
 export async function GET(
   request: Request,
-  { params }: { params: Params }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const { slug } = params;
+    const { slug } = await params;
 
     if (!slug) {
       return NextResponse.json({ message: 'Missing slug parameter' }, { status: 400 });

@@ -152,8 +152,9 @@ const AddBlog = () => {
       });
       if (imageInputRef.current) imageInputRef.current.value = '';
 
-    } catch (err: any) {
-      setStatusMessage({ text: err.message || 'Something went wrong.', type: 'error' });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Something went wrong.';
+      setStatusMessage({ text: errorMessage, type: 'error' });
     } finally {
       setLoading(false);
     }

@@ -51,7 +51,6 @@ const SocialIcons = () => (
 
 const ContactUsPage: React.FC = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [magazines, setMagazines] = useState<BlogPost[]>([]);
   const [status, setStatus] = useState('');
@@ -129,11 +128,6 @@ const ContactUsPage: React.FC = () => {
 
   return (
     <div className=" min-h-screen py-23 px-4 sm:px-6 lg:px-8 font-sans antialiased">
-      {showSuccessMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-3 rounded-lg shadow-xl z-50 animate-fadeInOut">
-          Thank you for your message! We will get back to you shortly.
-        </div>
-      )}
 
       <div className="container mx-auto max-w-[1400px] flex flex-col lg:flex-row gap-3">
 

@@ -2,7 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Magazine } from '@/app/api/dashboard/admin/status-admin/route';
+import Image from 'next/image';
+
+// Define a type for magazine rows (adjust fields based on your DB schema)
+interface Magazine {
+  idMagazines: number;
+  magazine_slug: string;
+  magazine_title: string;
+  magazine_description: string;
+  magazine_tags: string;
+  magazine_cover_image: string;
+  magazine_link: string;
+  magazine_date: string; // ISO string
+  magazine_category: string;
+  magazine_timestamp: string; // ISO string
+  MagCloudLink: string;
+  status: number;
+}
 
 const MagazineDetailPage = () => {
   const { slug } = useParams();
@@ -39,12 +55,13 @@ const MagazineDetailPage = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row gap-6 mb-10">
         {/* Cover Image */}
-        <div className="w-full md:w-1/4 shadow border-1 rounded overflow-hidden">
-         
-           <img
+        <div className="w-full md:w-1/4 shadow border-1 rounded overflow-hidden relative">
+
+           <Image
             src={magazine.magazine_cover_image}
             alt={magazine.magazine_title}
-            className=" h-auto object-cover shadow w-full"
+            fill
+            className="object-cover shadow"
           />
           <div className="p-0">
           <a
@@ -56,7 +73,7 @@ const MagazineDetailPage = () => {
             Find Out More on MagCloud
           </a>
          </div>
-          
+
         </div>
 
         {/* Magazine Description */}
@@ -65,7 +82,7 @@ const MagazineDetailPage = () => {
           <div className="prose max-w-none text-gray-800" dangerouslySetInnerHTML={{ __html: magazine.magazine_description }} />
           <p className="mt-6 text-sm text-gray-500 italic">
             Published on{' '}
-            {new Date(magazine.created_at).toLocaleDateString('en-US', {
+            {new Date(magazine.magazine_date).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
               day: '2-digit',
@@ -75,10 +92,10 @@ const MagazineDetailPage = () => {
       </div>
 
       {/* Embedded PDF Preview */}
-      {magazine.magazine_pdf_url ? (
+      {magazine.MagCloudLink ? (
         <div className="w-full aspect-[3/2] rounded shadow overflow-hidden">
           <iframe
-            src={magazine.magazine_pdf_url}
+            src={magazine.MagCloudLink}
             title="Magazine PDF"
             className="w-full h-full"
             frameBorder="0"

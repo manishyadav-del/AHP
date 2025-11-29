@@ -13,8 +13,7 @@ export async function POST(request: Request) {
     blog_content,
     blog_author,
     blog_date,
-    status,
-    category_name
+    status
   } = await request.json();
 
   // Simple validation

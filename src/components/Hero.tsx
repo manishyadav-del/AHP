@@ -17,6 +17,18 @@ interface Blog {
     category_name: string; // IMPORTANT: Your API /api/blogs must join the category table to return this.
 }
 
+interface HeroBlogApiResponse {
+    blog_id: number;
+    blog_slug: string;
+    blog_title: string;
+    blog_description: string;
+    blog_feature_image: string;
+    blog_author: string;
+    blog_category_id: number;
+    category_name: string;
+    blog_date: string;
+}
+
 
 const BlogHeroSection = () => {
     const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -31,13 +43,13 @@ const BlogHeroSection = () => {
                 const data = await res.json();
 
                 if (res.ok && data.success && data.blogs && Array.isArray(data.blogs)) {
-                    const fetchedBlogs: Blog[] = data.blogs.map((blog: any) => ({
+                    const fetchedBlogs: Blog[] = data.blogs.map((blog: HeroBlogApiResponse) => ({
                         blog_slug: blog.blog_slug,
                         blog_title: blog.blog_title,
                         blog_feature_image: blog.blog_feature_image || '/technology.jpg',
                         category_name: blog.category_name || 'Uncategorized',
                         blog_date: blog.blog_date || 'N/A',
-                        blog_category_id: blog.blog_category_id,
+                        blog_category_id: blog.blog_category_id.toString(),
                     }));
                     setBlogs(fetchedBlogs);
                 } else {

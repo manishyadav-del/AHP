@@ -42,16 +42,14 @@ const searchTitle = searchParams.get('title') || '';
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [filteredBlogs, setFilteredBlogs] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [categories, setCategories] = useState<Category[]>([{ name: 'All', image: '' }]);
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const visibleCount = 6; // Fixed count for now, can be made dynamic later
 
 
   useEffect(() => {
     const fetchBlogs = async () => {
       setIsLoading(true);
-      setError(null);
       try {
         const response = await fetch('/api/blogs');
         if (!response.ok) throw new Error('Failed to fetch blog posts.');
@@ -69,7 +67,6 @@ const searchTitle = searchParams.get('title') || '';
         setBlogs(formattedData);
       } catch (err) {
         console.error('Failed to fetch blog posts:', err);
-        setError('Failed to load blog posts. Please try again.');
       } finally {
         setIsLoading(false);
       }
@@ -101,10 +98,6 @@ const searchTitle = searchParams.get('title') || '';
       setCategories([{ name: 'All', image: '' }, ...categoriesWithImages]);
     }
   }, [blogs]);
-
-  const handleLoadMore = () => {
-    setVisibleCount(prev => prev + 6);
-  }
 
 useEffect(() => {
   let updatedBlogs = blogs;
@@ -281,7 +274,7 @@ useEffect(() => {
                   <div className="flex justify-center mt-8">
                     <Link href="blogs">
                     <button
-                      
+
                       className="px-6 py-2 bg-[#4ccbc4] text-white rounded-full hover:bg-blue-500 transition duration-300"
                     >
                       Load More

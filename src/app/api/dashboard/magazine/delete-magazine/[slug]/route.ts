@@ -2,16 +2,12 @@ import { NextResponse } from "next/server";
 import db from "../../../../../../lib/db";
 import { ResultSetHeader } from "mysql2/promise";
 
-interface Params {
-    slug: string;
-}
-
 //-------------------------DELETE Magazine-------------------------------
 export async function DELETE(
     request: Request,
-    context: { params: Params }
+    context: { params: Promise<{ slug: string }> }
 ) {
-    const slug = decodeURIComponent(context.params.slug);
+    const { slug } = await context.params;
 
     if (!slug) {
         return NextResponse.json(
@@ -36,10 +32,11 @@ export async function DELETE(
         return NextResponse.json({
             message: "Magazine deleted (status set to 0) successfully",
         });
-    } catch (error: any) {
+    } catch (error) {
         console.error("Error deleting Magazine:", error);
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
         return NextResponse.json(
-            { message: "Error deleting Magazine", error: error.message },
+            { message: "Error deleting Magazine", error: errorMessage },
             { status: 500 }
         );
     }

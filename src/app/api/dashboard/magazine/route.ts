@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import db from "../../../../lib/db";
-import type { NextRequest } from "next/server";
 
 // Define a type for magazine rows (adjust fields based on your DB schema)
 interface Magazine {
@@ -18,7 +17,7 @@ interface Magazine {
   status: number;
 }
 
-export async function GET(_req: NextRequest) {
+export async function GET() {
   try {
     const sql = `SELECT * FROM magazines ORDER BY magazine_date DESC`;
     const [rows] = (await db.query(sql)) as [Magazine[], unknown];

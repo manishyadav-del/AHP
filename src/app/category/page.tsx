@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface Blog {
   blog_id: number;
@@ -71,9 +72,11 @@ const HomePage: React.FC = () => {
               href={`/category/${category.slug}`}
               className="flex flex-col items-center justify-center px-4 py-5 bg-white rounded-lg shadow-md text-center hover:shadow-lg transition"
             >
-              <img
+              <Image
                 src={category.image}
                 alt={category.name}
+                width={48}
+                height={48}
                 className="w-12 h-12 rounded-full object-cover mb-3 border border-gray-200"
                 loading="lazy"
               />

@@ -1,8 +1,8 @@
 // Path: app/api/logout/route.ts
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { destroyCookie } from 'nookies';
 
-export async function POST(req: NextRequest): Promise<NextResponse> {
+export async function POST(): Promise<NextResponse> {
   const res = NextResponse.json(
     { message: 'Logged out' },
     { status: 200 }

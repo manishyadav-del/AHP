@@ -2,6 +2,19 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 
+interface BlogRow {
+  blog_id: number;
+  blog_slug: string;
+  blog_title: string;
+  blog_description: string;
+  blog_feature_image: string | null;
+  blog_author: string;
+  blog_date: string;
+  formatted_blog_date: string;
+  blog_category_id: number;
+  category_name: string;
+}
+
 export async function GET() {
   try {
     const query = `
@@ -26,7 +39,7 @@ export async function GET() {
     const [rows] = await pool.query(query);
 
     // Format the response to match Hero component expectations
-    const blogs = (rows as any[]).map(blog => ({
+    const blogs = (rows as BlogRow[]).map(blog => ({
       blog_id: blog.blog_id,
       blog_slug: blog.blog_slug,
       blog_title: blog.blog_title,

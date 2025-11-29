@@ -3,7 +3,7 @@ import pool from '@/lib/db';
 
 export async function GET(
   request: Request,
-  context: { params: { slug: string } }
+  context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
 
@@ -12,12 +12,12 @@ export async function GET(
 
     const [rows] = await pool.query(
       `
-      SELECT 
-        b.*, 
-        c.category_name 
-      FROM blogs b 
-      LEFT JOIN blog_category c 
-        ON b.blog_category_id = c.category_id 
+      SELECT
+        b.*,
+        c.category_name
+      FROM blogs b
+      LEFT JOIN blog_category c
+        ON b.blog_category_id = c.category_id
       WHERE b.blog_slug = ?
       `,
       [slug]

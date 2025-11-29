@@ -2,17 +2,12 @@ import { NextResponse } from "next/server";
 import db from "../../../../../../lib/db";
 import { RowDataPacket } from "mysql2/promise";
 
-// Define the params type
-interface Params {
-  slug: string;
-}
-
 //-------------------------GET Magazine by Slug-------------------------------
 export async function GET(
   request: Request,
-  context: { params: Params }
+  context: { params: Promise<{ slug: string }> }
 ) {
-  const { slug } = context.params;
+  const { slug } = await context.params;
 
   if (!slug) {
     return NextResponse.json(
@@ -39,10 +34,11 @@ export async function GET(
     }
 
     return NextResponse.json(magazine, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error fetching magazine:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
-      { message: "Error fetching magazine", error: error.message },
+      { message: "Error fetching magazine", error: errorMessage },
       { status: 500 }
     );
   }

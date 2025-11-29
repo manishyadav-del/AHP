@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from 'react';
 import { FormEvent } from 'react';
-import Image from 'next/image';
 import DashboardLayout from '@/components/DashboardLayout';
 
 interface FormData {

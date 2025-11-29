@@ -32,12 +32,13 @@ export async function GET(): Promise<NextResponse> {
     };
 
     return NextResponse.json(counts);
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error fetching counts:', error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
       {
         message: 'Failed to fetch counts',
-        error: error.message,
+        error: errorMessage,
       },
       { status: 500 }
     );

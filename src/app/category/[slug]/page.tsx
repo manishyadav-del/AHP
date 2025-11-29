@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface BlogPost {
   blog_id: number;
@@ -85,10 +86,11 @@ const CategoryPage = () => {
           <div className="relative w-full h-[350px] md:h-[450px] rounded-lg overflow-hidden mb-10">
             {/* ✅ Background Image */}
             <div className="absolute inset-0 z-0">
-              <img
+              <Image
                 src={featuredBlog.blog_feature_image}
                 alt={featuredBlog.blog_title}
-                className="w-full h-full object-cover object-top"
+                fill
+                className="object-cover object-top"
               />
             </div>
 
@@ -151,11 +153,12 @@ const CategoryPage = () => {
               {/* Blog Card Layout */}
               <div className="flex flex-col md:flex-row w-full gap-6 pb-6">
                 {/* Image Section */}
-                <div className="md:w-1/3 w-full">
-                  <img
+                <div className="md:w-1/3 w-full relative">
+                  <Image
                     src={blog.blog_feature_image}
                     alt={blog.blog_title}
-                    className="rounded-lg w-full h-full object-cover object-top"
+                    fill
+                    className="rounded-lg object-cover object-top"
                     loading="lazy"
                   />
                 </div>

@@ -3,11 +3,26 @@
 import { useEffect, useState, ChangeEvent, FormEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import DashboardLayout from "@/components/DashboardLayout";
 
 const JoditEditor = dynamic(() => import('jodit-react'), { ssr: false });
 
-const editorConfig: any = {
+interface JoditConfig {
+    readonly: boolean;
+    toolbar: boolean;
+    spellcheck: boolean;
+    language: string;
+    toolbarButtonSize: "small" | "tiny" | "xsmall" | "middle" | "large";
+    showCharsCounter: boolean;
+    showWordsCounter: boolean;
+    showXPathInStatusbar: boolean;
+    askBeforePasteHTML: boolean;
+    askBeforePasteFromWord: boolean;
+    [key: string]: unknown;
+}
+
+const editorConfig: JoditConfig = {
     readonly: false,
     toolbar: true,
     spellcheck: true,
@@ -207,7 +222,7 @@ export default function EditMagazinePage() {
                                     <label className="mb-2 block text-black dark:text-white">Feature Image</label>
                                     {existingImageUrl && (
                                         <div className="mt-2">
-                                            <img src={existingImageUrl} alt="Current Cover" className="max-w-xs rounded" />
+                                            <Image src={existingImageUrl} alt="Current Cover" width={320} height={180} className="max-w-xs rounded" />
                                             <input
                                                 type="text"
                                                 value={existingImageUrl}

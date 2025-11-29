@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 
 export async function GET(
     request: Request,
-    context: {params?: {slug?: string}}
+    context: { params: Promise<{ slug: string }> }
 ) {
-    const slug = context.params?.slug;
+    const { slug } = await context.params;
 
     if(!slug) {
         console.log("Missing slug param:", context);
@@ -16,7 +16,7 @@ export async function GET(
         console.log(`fetching blog with slug: ${slug}`);
 
         const [rows]= await pool.query(
-            
+
             `
             SELECT * from magazines WHERE magazine_slug = ?
             `,
@@ -35,5 +35,5 @@ export async function GET(
             {status: 500}
         );
     }
-    
+
 }

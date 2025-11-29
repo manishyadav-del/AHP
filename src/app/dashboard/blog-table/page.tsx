@@ -21,7 +21,7 @@ interface Blog {
 // 🗓️ HELPER FUNCTION: Safely parses the DD/MM/YYYY date string
 const parseDateString = (dateString: string | undefined): Date | null => {
     if (!dateString) return null;
-    
+
     // Expects 'DD/MM/YYYY' format from the database DATE_FORMAT
     const parts = dateString.split('/');
     if (parts.length === 3) {
@@ -31,7 +31,7 @@ const parseDateString = (dateString: string | undefined): Date | null => {
         const year = parseInt(parts[2], 10);
 
         const date = new Date(year, month, day);
-        
+
         // Basic check to ensure the date is valid
         if (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) {
             return date;
@@ -58,7 +58,7 @@ export default function BlogTable() {
             setIsLoading(true);
             const res = await fetch('/api/dashboard/blog');
             const data = await res.json();
-            
+
             if (res.ok) {
                 let blogsArray: Blog[];
 
@@ -66,7 +66,7 @@ export default function BlogTable() {
                     // Case 1: API returns a flat array (as originally coded)
                     blogsArray = data;
                 } else if (data && Array.isArray(data.blogs)) {
-                    // Case 2: API returns a nested object like { blogs: [...] } 
+                    // Case 2: API returns a nested object like { blogs: [...] }
                     // This is usually done for pagination, but handles the case if it changed.
                     blogsArray = data.blogs;
                 } else {
@@ -80,8 +80,9 @@ export default function BlogTable() {
                 setError('Failed to fetch blogs');
                 toast.error('Failed to fetch blogs');
             }
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Error fetching blogs';
+            setError(errorMessage);
             toast.error('Error fetching blogs');
         } finally {
             setIsLoading(false);
@@ -103,28 +104,6 @@ export default function BlogTable() {
     };
 
     // This logic correctly handles the { blogs: [...], total_blogs: X } structure
-    const handleViewAllClick = async () => {
-        try {
-            setIsLoading(true);
-            // This endpoint is known to return the nested structure
-            const res = await fetch('/api/dashboard/blog/fetchblog?page=1&limit=10000');
-            const data = await res.json();
-
-            if (res.ok) {
-                // Ensure data.blogs is present and is an array
-                const fetchedBlogs: Blog[] = data && Array.isArray(data.blogs) ? data.blogs : [];
-                setBlogs(fetchedBlogs);
-                setTotalBlogs(data.total_blogs || 0); // Use the explicit total_blogs count
-            } else {
-                toast.error('Failed to fetch all blogs');
-            }
-        } catch (err: any) {
-            setError(err.message);
-            toast.error('Error fetching all blogs');
-        } finally {
-            setIsLoading(false);
-        }
-    };
 
     const deleteBlog = async (blog_slug: string) => {
         // ... (delete logic remains the same)
@@ -156,7 +135,7 @@ export default function BlogTable() {
         const rows = blogs.map(blog => {
             const dateObj = parseDateString(blog.blog_date); // Safely parse DD/MM/YYYY
             const dateString = dateObj ? dateObj.toLocaleDateString() : ''; // Get the default locale string for CSV
-            
+
             return [
                 `"${blog.blog_title.replace(/"/g, '""')}"`,
                 `"${blog.blog_slug}"`,

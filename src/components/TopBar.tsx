@@ -52,7 +52,7 @@ const TopBar: React.FC = () => {
       } else {
         alert('Logout failed');
       }
-    } catch (error) {
+    } catch {
       alert('Logout error');
     }
   };

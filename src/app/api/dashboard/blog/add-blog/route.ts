@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
     // SQL query to insert a new blog post
     const query = `
-      INSERT INTO blogs 
+      INSERT INTO blogs
       (blog_title, blog_slug, blog_description, blog_tag, blog_category_id, status, blog_feature_image, blog_content, blog_author, blog_date)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
@@ -60,8 +60,9 @@ export async function POST(req: Request) {
     ]);
 
     return NextResponse.json({ message: "Blog post created successfully!" }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Failed to create blog post:", error);
-    return NextResponse.json({ message: "Failed to create blog post", error: error.message }, { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ message: "Failed to create blog post", error: errorMessage }, { status: 500 });
   }
 }

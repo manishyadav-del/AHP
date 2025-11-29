@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 import db from "@/lib/db";
-import { existsSync, mkdirSync, rename } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import path from "path";
 import { writeFile } from "fs/promises";
 // ❌ REMOVE formidable and Readable
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    
+
     // ✅ Read the file buffer
     const bytes = await coverImageFile.arrayBuffer();
     const buffer = Buffer.from(bytes);
@@ -65,8 +65,8 @@ export async function POST(req: Request) {
     // ✅ Save to DB
     await db.execute(
       `INSERT INTO magazines (
-        magazine_id, magazine_title, magazine_description, magazine_tags, 
-        magazine_cover_image, magazine_link, magazine_date, magazine_category, 
+        magazine_id, magazine_title, magazine_description, magazine_tags,
+        magazine_cover_image, magazine_link, magazine_date, magazine_category,
         MagCloudLink, magazine_slug
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
