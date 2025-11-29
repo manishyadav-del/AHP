@@ -17,7 +17,7 @@ const TermsAndConditionsPage: React.FC = () => {
         <div className="mb-8">
           <h1 className="text-4xl font-extrabold text-gray-900 leading-tight">Terms and Conditions</h1>
         </div>
-        
+
         {/* Introduction */}
         <div className="mb-4">
           <h2 className="text-xl font-bold text-gray-800 mb-2">Introduction</h2>
@@ -70,7 +70,7 @@ const TermsAndConditionsPage: React.FC = () => {
         <div className="mb-4">
           <h2 className="text-xl font-bold text-gray-800 mb-2">Disclaimers</h2>
           <p className="text-gray-600 leading-relaxed">
-            The website and its content are provided "as is." ahealthplace makes no guarantees regarding the accuracy, completeness, or timeliness of the content.
+            The website and its content are provided &ldquo;as is.&rdquo; ahealthplace makes no guarantees regarding the accuracy, completeness, or timeliness of the content.
           </p>
         </div>
 

@@ -17,8 +17,8 @@ export async function GET() {
 
     return NextResponse.json({
       blogs,
-      total_blogs: (totalBlogs as any).count,
-      total_magazines: (totalMagazines as any).count,
+      total_blogs: (totalBlogs as { count: number }).count,
+      total_magazines: (totalMagazines as { count: number }).count,
     }, { status: 200 });
   } catch (error) {
     console.error('Database query error:', error);
