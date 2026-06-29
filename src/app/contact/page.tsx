@@ -97,6 +97,21 @@ const ContactUsPage: React.FC = () => {
   const [magazines, setMagazines] = useState<BlogPost[]>([]);
   const [isLoadingBlogs, setIsLoadingBlogs] = useState(true);
   const [blogsError, setBlogsError] = useState<string | null>(null);
+  const [submissions, setSubmissions] = useState<any[]>([]);
+
+  const fetchSubmissions = async () => {
+    try {
+      const res = await fetch('/api/contact');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.submissions) {
+          setSubmissions(data.submissions);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch contact submissions:', err);
+    }
+  };
 
   const sdk = useGlobalBackend();
   const { page, loading: loadingCms } = usePageContent(sdk, '/contact');
@@ -143,6 +158,7 @@ const ContactUsPage: React.FC = () => {
     };
 
     fetchMagazines();
+    fetchSubmissions();
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -166,6 +182,7 @@ const ContactUsPage: React.FC = () => {
       if (response.ok) {
         setStatus('Your message has been sent!');
         setFormData({ name: '', email: '', phone: '', message: '' });
+        fetchSubmissions();
 
         setTimeout(() => {
           setStatus('');
@@ -334,6 +351,31 @@ const ContactUsPage: React.FC = () => {
               </main>
 
               <aside className="w-full lg:w-[400px] flex flex-col gap-8">
+                {/* Recent Submissions Card */}
+                <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-xl shadow-slate-100/40">
+                  <h2 className="text-xl font-bold text-slate-900 mb-2">Recent Enquiries</h2>
+                  <p className="text-slate-500 text-sm mb-6">Latest queries submitted by our community visitors.</p>
+                  <div className="flex flex-col gap-4">
+                    {submissions.length === 0 ? (
+                      <span className="text-gray-400 text-sm">No enquiries submitted yet. Be the first!</span>
+                    ) : (
+                      submissions.map((sub, idx) => (
+                        <div key={sub.id || idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col gap-1.5">
+                          <div className="flex justify-between items-center">
+                            <span className="font-semibold text-sm text-slate-800">{sub.name}</span>
+                            <span className="text-[10px] text-slate-400 font-medium">
+                              {sub.created_at ? new Date(sub.created_at).toLocaleDateString() : 'Just now'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 italic line-clamp-2 leading-relaxed">
+                            "{sub.message}"
+                          </p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
                 {/* Social Card */}
                 <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-xl shadow-slate-100/40">
                   <h2 className="text-xl font-bold text-slate-900 mb-2">Follow Our Channels</h2>

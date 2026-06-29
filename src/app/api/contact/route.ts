@@ -81,3 +81,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Server error', details: (error as Error).message }, { status: 500 });
   }
 }
+
+export async function GET() {
+  try {
+    const result = await pool.query('SELECT id, name, message, created_at FROM contact ORDER BY created_at DESC LIMIT 5');
+    const rows = result[0] || result;
+    return NextResponse.json({ success: true, submissions: rows });
+  } catch (error) {
+    console.error('Error fetching contact forms:', error);
+    return NextResponse.json({ error: 'Server error', details: (error as Error).message }, { status: 500 });
+  }
+}
