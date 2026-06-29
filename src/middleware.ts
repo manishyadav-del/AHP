@@ -59,39 +59,7 @@ export async function middleware(request: NextRequest) {
     console.warn('[Redirects Middleware] Skipped check (timeout or backend offline):', (err as Error).message);
   }
 
-  // 2. Admin dashboard auth check
-  if (pathname.startsWith('/dashboard')) {
-    if (pathname === '/dashboard/login') {
-      return NextResponse.next();
-    }
-
-    const authToken = request.cookies.get('admin_auth_token')?.value;
-
-    if (!authToken) {
-      const loginUrl = new URL('/dashboard/login', request.url);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    try {
-      const secret = new TextEncoder().encode(process.env.JWT_SECRET_KEY || '');
-      await jwtVerify(authToken, secret);
-      return NextResponse.next();
-    } catch (error) {
-      console.error('JWT verification failed:', (error as Error).message);
-      const loginUrl = new URL('/dashboard/login', request.url);
-      const response = NextResponse.redirect(loginUrl);
-
-      response.cookies.set('admin_auth_token', '', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        expires: new Date(0),
-      });
-
-      return response;
-    }
-  }
+  return NextResponse.next();
 
   return NextResponse.next();
 }
