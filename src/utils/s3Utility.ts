@@ -6,20 +6,22 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-console.log('Uploading to bucket:', process.env.BUCKET);
+let s3Client: S3Client | null = null;
 
-const endpoint = 'https://s3-eu-central-2.ionoscloud.com';
-
-const s3Client = new S3Client({
-  endpoint,
-  credentials: {
-    accessKeyId: process.env.ACCESSKEY || '',
-    secretAccessKey: process.env.SECRETKEY || '',
-  },
-  region: process.env.REGION || '',
-});
-
-console.log('Uploading to bucket:', process.env.BUCKET);
+function getS3Client(): S3Client {
+  if (!s3Client) {
+    const endpoint = 'https://s3-eu-central-2.ionoscloud.com';
+    s3Client = new S3Client({
+      endpoint,
+      credentials: {
+        accessKeyId: process.env.ACCESSKEY || '',
+        secretAccessKey: process.env.SECRETKEY || '',
+      },
+      region: process.env.REGION || 'eu-central-2',
+    });
+  }
+  return s3Client;
+}
 
 interface FileUpload {
   originalname: string;
@@ -39,7 +41,7 @@ async function uploadToS3(keyPrefix: string, file: FileUpload): Promise<string> 
       // ACL: 'public-read', // Uncomment if needed
     };
 
-    await s3Client.send(new PutObjectCommand(s3Object));
+    await getS3Client().send(new PutObjectCommand(s3Object));
     const imageUrl = await getObjectUrl(s3Object.Key);
 
     return imageUrl;

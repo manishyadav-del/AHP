@@ -3,7 +3,7 @@
 import { useEffect, useState, ChangeEvent, FormEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import { getImageUrl } from "@/utils/imageHelper";
 import DashboardLayout from "@/components/DashboardLayout";
 
 const JoditEditor = dynamic(() => import('jodit-react'), { ssr: false });
@@ -222,7 +222,8 @@ export default function EditMagazinePage() {
                                     <label className="mb-2 block text-black dark:text-white">Feature Image</label>
                                     {existingImageUrl && (
                                         <div className="mt-2">
-                                            <Image src={existingImageUrl} alt="Current Cover" width={320} height={180} className="max-w-xs rounded" />
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img src={getImageUrl(existingImageUrl)} alt="Current Cover" className="max-w-xs rounded" style={{ width: "320px", height: "auto" }} />
                                             <input
                                                 type="text"
                                                 value={existingImageUrl}

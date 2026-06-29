@@ -7,6 +7,7 @@ import {
   Settings,
   ChevronDown,
   ChevronRight,
+  Briefcase,
 } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -90,6 +91,14 @@ export default function Sidebar() {
                   Add Magazine
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/dashboard/services"
+                  className="hover:text-white font-normal p-2 block flex items-center gap-2"
+                >
+                  <Briefcase className="w-4 h-4" /> Services
+                </Link>
+              </li>
             </ul>
           )}
         </div>
@@ -103,7 +112,7 @@ export default function Sidebar() {
             <div className="flex items-center gap-3 group-hover:text-green-600 text-white">
               <List className="w-7 h-7" />
               <span className="tracking-wide text-lg font-extrabold">
-                View Posts
+                Posts
               </span>
             </div>
             {openMenus.posts ? <ChevronDown /> : <ChevronRight />}

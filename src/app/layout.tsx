@@ -2,15 +2,20 @@
 
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+
+import 'react-toastify/dist/ReactToastify.css';
 import Footer from "@/common/footer";
 import CookieConsent from "@/components/CookieConsent";
+import VisitorTracker from "@/components/VisitorTracker";
 
 
-// Import the Header and Footer components
 import Header from "@/common/header";
+import LeadPopup from "@/components/LeadPopup";
 
 // Import the Redux provider
 import { ReduxProvider } from "@/redux/provider";
+import { GlobalBackendProvider } from '@global/global-backend-next';
+import { globalBackendClient } from '@/lib/global-backend';
 import { usePathname } from "next/navigation";
 
 const geistSans = Geist({
@@ -44,18 +49,22 @@ export default function RootLayout({
         cz-shortcut-listen="true"
         suppressHydrationWarning
       >
-        <ReduxProvider>
-          {/* Add the Header component */}
-          {!isDashboardRoute && <Header />}
-          {/* The 'children' prop renders the content of the current page */}
-          <main className="min-h-screen">
-            {children}
-          </main>
+        <GlobalBackendProvider client={globalBackendClient}>
+          <ReduxProvider>
+            {/* Add the Header component */}
+            {!isDashboardRoute && <Header />}
+            {/* The 'children' prop renders the content of the current page */}
+            <main className="min-h-screen pt-20">
+              {children}
+            </main>
 
-          {/* Add the Footer component */}
-          {!isDashboardRoute && <Footer />}
-          <CookieConsent />
-        </ReduxProvider>
+            {/* Add the Footer component */}
+            {!isDashboardRoute && <Footer />}
+            <CookieConsent />
+            <VisitorTracker />
+            <LeadPopup />
+          </ReduxProvider>
+        </GlobalBackendProvider>
       </body>
     </html>
   );

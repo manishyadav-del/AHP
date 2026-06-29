@@ -24,7 +24,7 @@ export async function GET() {
         b.blog_title,
         b.blog_description,
         b.blog_feature_image,
-        b.blog_author,
+     
         b.blog_date,
         DATE_FORMAT(b.blog_date, '%M %d, %Y') as formatted_blog_date,
         b.blog_category_id,

@@ -102,7 +102,14 @@ const AddBlog = () => {
       return;
     }
 
-    const finalSlug = values.slug ? values.slug : generateSlug(values.title);
+    // Generate slug if not provided
+    const finalSlug = values.slug.trim() ? values.slug.trim() : generateSlug(values.title);
+    
+    // Validate slug is not empty
+    if (!finalSlug) {
+      setStatusMessage({ text: 'Unable to generate slug. Please enter a valid title or manual slug.', type: 'error' });
+      return;
+    }
 
     if (statusMessage.type === 'error') {
       return;

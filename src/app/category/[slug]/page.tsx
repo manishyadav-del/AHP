@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 
+import { globalBackendService } from '@/services/global-backend.service';
+
 interface BlogPost {
   blog_id: number;
   blog_slug: string;
@@ -34,9 +36,28 @@ const CategoryPage = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const res = await fetch('/api/blogs');
-        const data = await res.json();
-        setBlogs(data);
+        const globalBlogs = await globalBackendService.getAllBlogs();
+        if (globalBlogs.length > 0) {
+          const mappedBlogs: BlogPost[] = globalBlogs.map(blog => ({
+            blog_id: parseInt(blog.id) || 0,
+            blog_slug: blog.slug,
+            blog_title: blog.title,
+            blog_description: blog.description,
+            blog_tag: '',
+            blog_category_id: parseInt(blog.categoryId) || 0,
+            blog_feature_image: blog.featureImage,
+            blog_content: blog.content,
+            blog_author: blog.author,
+            blog_date: blog.date,
+            status: blog.status,
+            category_name: blog.categoryName || 'General',
+          }));
+          setBlogs(mappedBlogs);
+        } else {
+          const res = await fetch('/api/blogs');
+          const data = await res.json();
+          setBlogs(data);
+        }
       } catch (error) {
         console.error('Error fetching blogs:', error);
       } finally {
@@ -75,10 +96,14 @@ const CategoryPage = () => {
   const featuredBlog = filteredBlogs[0];
 
   return (
-    <div className="p-6 py-30 max-w-5xl mx-auto">
-      <h1 className="text-4xl font-medium mb-10 capitalize text-center text-gray-900">
-        {categorySlug.replace(/-/g, ' ')}
-      </h1>
+    <div className="min-h-screen py-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 capitalize text-gray-900 gradient-text">
+            {categorySlug.replace(/-/g, ' ')}
+          </h1>
+          <div className="w-24 h-1 bg-[#4ccbc4] mx-auto rounded-full"></div>
+        </div>
 
       {/* 🔥 Top Featured Blog */}
       {featuredBlog && (
@@ -86,11 +111,13 @@ const CategoryPage = () => {
           <div className="relative w-full h-[350px] md:h-[450px] rounded-lg overflow-hidden mb-10">
             {/* ✅ Background Image */}
             <div className="absolute inset-0 z-0">
-              <Image
-                src={featuredBlog.blog_feature_image}
+              <img
+                src={featuredBlog.blog_feature_image || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80'}
                 alt={featuredBlog.blog_title}
-                fill
-                className="object-cover object-top"
+                className="w-full h-full object-cover object-top absolute inset-0"
+                onError={(e) => {
+                  e.currentTarget.src = 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80';
+                }}
               />
             </div>
 
@@ -108,7 +135,7 @@ const CategoryPage = () => {
                 </h2>
                 <div className="text-xs font-normal md:font-semibold uppercase tracking-wide flex items-center flex-wrap gap-1">
                   BY<span className="text-[#4ccbc4]">
-                    {featuredBlog.blog_author.toUpperCase()}
+                  {(featuredBlog.blog_author || "Admin").toUpperCase()}
                   </span>
                   <span className="text-gray-500">&bull;</span>
                   <span className="text-gray-600">
@@ -139,7 +166,9 @@ const CategoryPage = () => {
                   {blog.blog_title}
                 </h2>
                 <div className="text-xs font-semibold uppercase tracking-wide mb-2 flex items-center flex-wrap gap-1">
-                  BY<span className="text-[#4dd1ca]">{blog.blog_author.toUpperCase()}</span>
+                  <span className="text-[#4dd1ca]">
+                        {(blog.blog_author || "Admin").toUpperCase()}
+                      </span>
                   <span className="text-gray-600">
                     {new Date(blog.blog_date).toLocaleDateString('en-US', {
                       year: 'numeric',
@@ -153,13 +182,14 @@ const CategoryPage = () => {
               {/* Blog Card Layout */}
               <div className="flex flex-col md:flex-row w-full gap-6 pb-6">
                 {/* Image Section */}
-                <div className="md:w-1/3 w-full relative">
-                  <Image
-                    src={blog.blog_feature_image}
+                <div className="md:w-1/3 w-full relative min-h-[200px]">
+                  <img
+                    src={blog.blog_feature_image || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80'}
                     alt={blog.blog_title}
-                    fill
-                    className="rounded-lg object-cover object-top"
-                    loading="lazy"
+                    className="w-full h-48 md:h-full object-cover object-top rounded-lg absolute inset-0"
+                    onError={(e) => {
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80';
+                    }}
                   />
                 </div>
 
@@ -195,6 +225,7 @@ const CategoryPage = () => {
 
         ))}
       </div>
+    </div>
     </div>
   );
 };

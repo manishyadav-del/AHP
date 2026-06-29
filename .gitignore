@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local test / scratch scripts
+test-*.js
+test-*.ts
+
+# uploaded media (generated at runtime)
+/public/uploads/
+
+# integration docs (local only)
+CONNECTION-SETUP.md
+GLOBAL-BACKEND-INTEGRATION.md
+QUICK-START.md

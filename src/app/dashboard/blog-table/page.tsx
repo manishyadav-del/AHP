@@ -7,14 +7,15 @@ import Head from 'next/head';
 import ReactPaginate from 'react-paginate';
 import { useRouter } from 'next/navigation';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import DashboardLayout from '@/components/DashboardLayout';
+import { getImageUrl } from '@/utils/imageHelper';
 
 // ✅ Blog type definition
 interface Blog {
     blog_id: number;
     blog_slug: string;
     blog_title: string;
+    blog_feature_image?: string;
     blog_date?: string;
 }
 
@@ -195,6 +196,7 @@ export default function BlogTable() {
                                     <thead>
                                         <tr className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-200">
                                             <th className="px-4 py-3 text-left">S.no</th>
+                                            <th className="px-4 py-3 text-left">Image</th>
                                             <th className="px-4 py-3 text-left">Blog Title</th>
                                             <th className="px-4 py-3 text-left">Date</th>
                                             <th className="px-4 py-3 text-center">Actions</th>
@@ -203,9 +205,9 @@ export default function BlogTable() {
                                     <tbody>
                                         {paginatedBlogs.length === 0 ? (
                                             <tr>
-                                                <td colSpan={4} className="text-center py-4 text-gray-500">
-                                                    No blogs available
-                                                </td>
+                                                    <td colSpan={5} className="text-center py-4 text-gray-500">
+                                                        No blogs available
+                                                    </td>
                                             </tr>
                                         ) : (
                                             paginatedBlogs.map((data, index) => (
@@ -215,6 +217,18 @@ export default function BlogTable() {
                                                 >
                                                     <td className="px-4 py-3 text-gray-700 dark:text-gray-200">
                                                         {currentPage * blogsPerPage + index + 1}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                        <img
+                                                            src={getImageUrl(data.blog_feature_image)}
+                                                            alt="Blog"
+                                                            className="object-cover rounded-md shadow-sm"
+                                                            style={{ width: "60px", height: "45px" }}
+                                                            onError={(e) => {
+                                                                e.currentTarget.src = "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=150&q=80";
+                                                            }}
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3 text-gray-800 dark:text-white">
                                                         {data.blog_title}

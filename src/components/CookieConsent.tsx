@@ -2,8 +2,15 @@
 import React, { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
+import { useComponentData, useGlobalBackend } from '@global/global-backend-next';
 
 const CookieConsent = () => {
+  const sdk = useGlobalBackend();
+  const { data: config } = useComponentData(sdk, 'CookieConsent', {
+    text: 'We use cookies to ensure that we give you the best experience on our website. If you continue to use this site we will assume that you are happy with it.',
+    buttonText: 'Ok',
+    backgroundColor: '#4ccbc4'
+  });
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
@@ -44,20 +51,22 @@ const CookieConsent = () => {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-0 w-full bg-[#4ccbc4] text-white text-sm p-4 flex flex-col md:flex-row items-center justify-center gap-4 z-50">
+    <div 
+      className="fixed bottom-0 w-full text-white text-sm p-4 flex flex-col md:flex-row items-center justify-center gap-4 z-50"
+      style={{ backgroundColor: config?.backgroundColor || '#4ccbc4' }}
+    >
       <p className="text-center md:text-left">
-        We use cookies to ensure that we give you the best experience on our website.
-        If you continue to use this site we will assume that you are happy with it.
+        {config?.text || 'We use cookies to ensure that we give you the best experience on our website. If you continue to use this site we will assume that you are happy with it.'}
       </p>
       <div className="flex gap-2">
         <button
           onClick={acceptCookies}
           className="bg-lime-400 hover:bg-blue-600 text-white px-3 py-1 rounded transition"
         >
-          Ok
+          {config?.buttonText || 'Ok'}
         </button>
         <Link
-          href="/"
+          href="/privacy-policy"
           className="bg-lime-400 hover:bg-blue-600 text-white px-3 py-1 rounded transition"
         >
           Privacy policy

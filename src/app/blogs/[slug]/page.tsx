@@ -6,9 +6,10 @@ import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import { globalBackendService } from '@/services/global-backend.service';
 
 interface Blog {
-    blog_id: number;
+    blog_id: string | number;
     blog_title: string;
     blog_content: string;
     blog_description: string;
@@ -32,6 +33,7 @@ const BlogPostPage = () => {
     const { slug } = useParams();
     const [blog, setBlog] = useState<Blog | null>(null);
     const [recommendedBlogs, setRecommendedBlogs] = useState<Blog[]>([]);
+    const [categories, setCategories] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -41,10 +43,25 @@ const BlogPostPage = () => {
             setIsLoading(true);
             setError(null);
             try {
-                const response = await fetch(`/api/blogs/${slug}`);
-                if (!response.ok) throw new Error('Failed to fetch blog');
-                const data: Blog = await response.json();
-                setBlog(data);
+                // Always fetch from global backend — single source of truth
+                const globalBlog = await globalBackendService.getBlogBySlug(slug as string);
+                if (globalBlog) {
+                    const mappedBlog: Blog = {
+                        blog_id: (globalBlog as any).id,
+                        blog_title: (globalBlog as any).title,
+                        blog_content: (globalBlog as any).content || '',
+                        blog_description: (globalBlog as any).excerpt || '',
+                        blog_feature_image: (globalBlog as any).featuredImage || '',
+                        blog_slug: (globalBlog as any).slug,
+                        blog_date: (globalBlog as any).publishedAt || (globalBlog as any).createdAt || '',
+                        status: 'active',
+                        category_name: (globalBlog as any).category || 'General',
+                        comments_count: 0
+                    };
+                    setBlog(mappedBlog);
+                } else {
+                    setError('Blog post not found.');
+                }
             } catch (error) {
                 setError('Failed to fetch blog post');
             } finally {
@@ -59,8 +76,29 @@ const BlogPostPage = () => {
     useEffect(() => {
         const fetchRecommended = async () => {
             try {
-                const res = await fetch('/api/blogs');
-                const allBlogs: Blog[] = await res.json();
+                const globalBlogs = await globalBackendService.getAllBlogs();
+                let allBlogs: Blog[] = [];
+                if (globalBlogs.length > 0) {
+                    allBlogs = globalBlogs.map(blog => ({
+                        blog_id: blog.id,
+                        blog_title: blog.title,
+                        blog_content: blog.content || '',
+                        blog_description: blog.excerpt || '',
+                        blog_feature_image: blog.featuredImage || '',
+                        blog_slug: blog.slug,
+                        blog_date: blog.publishedAt || blog.createdAt || '',
+                        status: 'active',
+                        category_name: blog.category || 'General',
+                        comments_count: 0
+                    }));
+                } else {
+                    const res = await fetch('/api/blogs');
+                    allBlogs = await res.json();
+                }
+                // Extract unique categories
+                const uniqueCategories = Array.from(new Set(allBlogs.map(b => b.category_name))).filter(Boolean);
+                setCategories(uniqueCategories);
+
                 const filtered = allBlogs
                     .filter(
                         (item) =>
@@ -106,7 +144,7 @@ const BlogPostPage = () => {
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
 
                         <div className="mb-6">
-                            <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_slug}</h1>
+                            <h1 className="text-4xl font-extrabold text-gray-900 leading-tight mb-2">{blog.blog_title}</h1>
                             <div className="flex flex-wrap items-center text-gray-500 text-sm">
                                 by <span className="mx-2 text-[#4ccbc4]"><a href="https://ahealthplace.com/author/ahealthplace">{blog.category_name}</a></span> -
                                 <span className="mx-2">
@@ -116,7 +154,7 @@ const BlogPostPage = () => {
                                         year: 'numeric',
                                     })}
                                 </span>
-                                <span className="font-bold">in {blog.blog_slug}</span>
+                                <span className="font-bold">in {blog.category_name}</span>
                                 <span className="ml-2">
                                     Reading Time: {readingTime} min{readingTime > 1 ? 's' : ''} read
                                 </span>
@@ -124,15 +162,13 @@ const BlogPostPage = () => {
                         </div>
 
                         <div className="mb-6">
-                            <Image
-                                src={blog.blog_feature_image}
+                            <img
+                                src={blog.blog_feature_image || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80'}
                                 alt={blog.blog_title}
-                                width={800}
-                                height={400}
-                                className="w-full h-auto rounded-lg shadow-lg"
+                                className="w-full h-auto rounded-lg shadow-lg object-cover max-h-[500px]"
                                 onError={(e) => {
                                     e.currentTarget.src =
-                                        'https://placehold.co/1200x800/E5E7EB/4B5563?text=Image+Not+Found';
+                                        'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80';
                                 }}
                             />
                         </div>
@@ -154,6 +190,29 @@ const BlogPostPage = () => {
                                 Your Ad Here
                             </div>
                         </div>
+                        {/* Categories List */}
+                        <div className="p-4 bg-white rounded-lg shadow-sm border border-gray-100">
+                            <h2 className="text-xl font-semibold text-gray-800 mb-4">Categories</h2>
+                            <div className="flex flex-col gap-2">
+                                {categories.length === 0 ? (
+                                    <span className="text-gray-500 text-sm">No categories found</span>
+                                ) : (
+                                    categories.map((cat, idx) => (
+                                        <Link 
+                                            key={idx} 
+                                            href={`/blogs?category=${encodeURIComponent(cat)}`}
+                                            className="flex items-center justify-between py-2 px-3 rounded-md hover:bg-gray-50 text-sm text-gray-700 hover:text-indigo-600 transition-colors font-medium"
+                                        >
+                                            <span>{cat}</span>
+                                            <span className="text-xs bg-gray-100 text-gray-500 py-0.5 px-2 rounded-full font-bold">
+                                                {recommendedBlogs.filter(b => b.category_name === cat).length + (blog.category_name === cat ? 1 : 0) || 1}
+                                            </span>
+                                        </Link>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+
                         <div className="p-4 rounded-lg mt-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4">Recommended</h2>
                             <ul className="space-y-4">
@@ -164,15 +223,13 @@ const BlogPostPage = () => {
                                         <li key={post.blog_id}>
                                             <Link href={`/category/${post.blog_slug}`} className="flex items-start space-x-4 group">
                                                 <div className="flex-shrink-0">
-                                                    <Image
-                                                        src={post.blog_feature_image}
+                                                    <img
+                                                        src={post.blog_feature_image || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=150&q=80'}
                                                         alt={post.blog_title}
-                                                        width={60}
-                                                        height={60}
                                                         className="rounded-md object-cover w-[60px] h-[60px] transition-transform group-hover:scale-105"
                                                         onError={(e) => {
                                                             e.currentTarget.src =
-                                                                'https://placehold.co/60x60/E5E7EB/4B5563?text=NA';
+                                                                'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=150&q=80';
                                                         }}
                                                     />
                                                 </div>

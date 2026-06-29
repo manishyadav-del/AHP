@@ -5,8 +5,6 @@ import Image from 'next/image';
 import { Clock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-
 // 1. Data Structure based on your database fields
 interface Blog {
     blog_slug: string;
@@ -30,36 +28,64 @@ interface HeroBlogApiResponse {
 }
 
 
+import { globalBackendService } from '@/services/global-backend.service';
+import { useComponentData, useGlobalBackend } from '@global/global-backend-next';
+
 const BlogHeroSection = () => {
+    const sdk = useGlobalBackend();
+    const { data: backendConfig } = useComponentData(sdk, 'BlogHeroSection', {
+        title: 'Featured Posts'
+    });
     const [blogs, setBlogs] = useState<Blog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    // 2. Data Fetching
+    // 2. Data Fetching - Using Global Backend Service
     useEffect(() => {
         const fetchBlogs = async () => {
             try {
-                // Fetch the latest 4 blogs for the hero section
-                const res = await fetch('/api/hero-blogs');
-                const data = await res.json();
-
-                if (res.ok && data.success && data.blogs && Array.isArray(data.blogs)) {
-                    const fetchedBlogs: Blog[] = data.blogs.map((blog: HeroBlogApiResponse) => ({
-                        blog_slug: blog.blog_slug,
-                        blog_title: blog.blog_title,
-                        blog_feature_image: blog.blog_feature_image || '/technology.jpg',
-                        category_name: blog.category_name || 'Uncategorized',
-                        blog_date: blog.blog_date || 'N/A',
-                        blog_category_id: blog.blog_category_id.toString(),
+                // Try to fetch from global backend first
+                const featuredBlogs = await globalBackendService.getFeaturedBlogs(4);
+                
+                if (featuredBlogs.length > 0) {
+                    const fetchedBlogs: Blog[] = featuredBlogs.map((blog) => ({
+                        blog_slug: blog.slug,
+                        blog_title: blog.title,
+                        blog_feature_image: blog.featureImage || '/technology.jpg',
+                        category_name: blog.categoryName || 'Uncategorized',
+                        blog_date: blog.date || 'N/A',
+                        blog_category_id: blog.categoryId,
                     }));
                     setBlogs(fetchedBlogs);
                 } else {
-                    console.error('API response format unexpected:', data);
-                    if (data.error) {
-                        toast.error(`Failed to fetch blogs: ${data.error}`);
+                    // Fallback to local API if global backend has no data
+                    const res = await fetch('/api/hero-blogs');
+                    const data = await res.json().catch(() => null);
+
+                    const blogRows = Array.isArray(data)
+                        ? data
+                        : Array.isArray(data?.blogs)
+                            ? data.blogs
+                            : [];
+
+                    if (res.ok) {
+                        const fetchedBlogs: Blog[] = blogRows.map((blog: HeroBlogApiResponse) => ({
+                            blog_slug: blog.blog_slug,
+                            blog_title: blog.blog_title,
+                            blog_feature_image: blog.blog_feature_image || '/technology.jpg',
+                            category_name: blog.category_name || 'Uncategorized',
+                            blog_date: blog.blog_date || 'N/A',
+                            blog_category_id: blog.blog_category_id.toString(),
+                        }));
+                        setBlogs(fetchedBlogs);
                     } else {
-                        toast.error("Failed to fetch recent blogs.");
+                        console.error('Hero API failed:', res.status, data);
+                        if (data?.error) {
+                            toast.error(`Failed to fetch blogs: ${data.error}`);
+                        } else {
+                            toast.error("Failed to fetch recent blogs.");
+                        }
+                        setBlogs([]);
                     }
-                    setBlogs([]);
                 }
             } catch (error) {
                 console.error("Failed to fetch blog hero data:", error);
@@ -99,51 +125,52 @@ const BlogHeroSection = () => {
 
 
     return (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 mt-20">
-            {/* <h2 className="text-3xl font-bold mb-8 text-gray-800 dark:text-white">Featured Posts</h2> */}
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div className="text-center mb-12">
+                <h2 className="text-4xl md:text-5xl font-extrabold mb-4 gradient-text">
+                    {backendConfig?.title || 'Featured Posts'}
+                </h2>
+                <div className="w-24 h-1.5 bg-gradient-to-r from-teal-500 to-sky-500 mx-auto rounded-full"></div>
+            </div>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
                 {blogs.map((blog, index) => (
-                    // Use index as key if blog_id is unavailable/placeholder, otherwise use blog.blog_id or blog.blog_slug
                     <Link
                         key={blog.blog_slug || index}
                         href={`/blogs/${blog.blog_slug}`}
-                        // Card Styling: Fixed height, rounded, shadow, transition on hover
-                        className="group relative block h-96 overflow-hidden rounded-lg shadow-xl transition-shadow duration-300 hover:shadow-2xl"
+                        className="group relative block h-[420px] overflow-hidden rounded-2xl border border-slate-100 shadow-lg transition-all duration-500 hover:shadow-2xl hover:shadow-teal-500/5 hover:-translate-y-2"
                     >
                         {/* Image Background */}
-                        <div className="relative w-full h-full">
-                            <Image
-                                src={blog.blog_feature_image}
+                        <div className="relative w-full h-full overflow-hidden">
+                            <img
+                                src={blog.blog_feature_image || '/technology.jpg'}
                                 alt={blog.blog_title}
-                                width={400}
-                                height={300}
-                                sizes="(max-width: 768px) 100vw, 25vw"
-                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                onError={(e) => {
+                                    e.currentTarget.src = '/technology.jpg';
+                                }}
                             />
                         </div>
 
                         {/* Dark Overlay for Contrast (covers image) */}
-                        <div className="absolute inset-0 bg-black opacity-10"></div>
+                        <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/30 transition-all duration-300"></div>
 
                         {/* Gradient/Dark Content Area (Bottom) */}
-                        <div className="absolute bottom-0 w-full p-4 md:p-6 text-white
-                                        bg-gradient-to-t from-gray-900 via-gray-900/80 to-transparent">
-
+                        <div className="absolute bottom-0 w-full p-6 text-white bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent">
                             <div className="space-y-3">
-                                {/* Category Tag (Blue Background) */}
-                                <span className="inline-block bg-blue-500 text-white text-xs font-semibold px-2 py-1 uppercase tracking-wider rounded">
+                                {/* Category Tag */}
+                                <span className="inline-block bg-teal-600/90 text-white text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider rounded-md backdrop-blur-md shadow-sm">
                                     {blog.category_name}
                                 </span>
 
                                 {/* Title */}
-                                <h3 className="text-xl font-bold leading-snug line-clamp-3">
+                                <h3 className="text-xl font-bold leading-snug line-clamp-3 group-hover:text-teal-200 transition-colors">
                                     {blog.blog_title}
                                 </h3>
 
                                 {/* Date with Clock Icon */}
-                                <p className="text-sm text-gray-300 flex items-center">
-                                    <Clock className="w-3 h-3 mr-1.5 opacity-80" />
-                                    <span className="uppercase">{blog.blog_date}</span>
+                                <p className="text-xs text-slate-300 flex items-center pt-1 font-medium">
+                                    <Clock className="w-3.5 h-3.5 mr-1.5 text-teal-400" />
+                                    <span>{blog.blog_date}</span>
                                 </p>
                             </div>
                         </div>

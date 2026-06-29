@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import type { RowDataPacket } from 'mysql2';
 import db from '@/lib/db';
 
-export async function GET(request: { url: string | URL; }) {
+export async function GET(request: Request) {
     try {
         // Parse search parameters
         const { searchParams } = new URL(request.url);

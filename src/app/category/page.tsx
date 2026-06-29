@@ -39,7 +39,8 @@ const HomePage: React.FC = () => {
             name: category.category_name,
             slug: category.category_slug,
             image:
-              category.blogs[0]?.blog_feature_image,
+              category.blogs[0]?.blog_feature_image ||
+              'https://earthbyhumans.s3-eu-central-2.ionoscloud.com/blogs/default-category.jpg',
           })
         );
 
@@ -53,34 +54,36 @@ const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="pt-0 px-2 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       {/* Heading */}
-      <div className="mb-0 max-w-[1400px] mx-auto px-4 flex-col justify-center">
-        <div className="text-center mb-10">
-          <p className="text-lg text-gray-500">Explore within...</p>
-          <h1 className="text-3xl md:text-4xl font-bold mt-2">
-            CATEGORIES{' '}
-            <span className="text-[#4ccbc4] font-bold">NAME</span>
+      <div className="max-w-[1400px] mx-auto flex-col justify-center">
+        <div className="text-center mb-12">
+          <p className="text-sm font-semibold uppercase tracking-wider text-teal-600">Explore within...</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold mt-2 tracking-tight text-slate-900">
+            BROWSE BY <span className="gradient-text">CATEGORY</span>
           </h1>
+          <div className="w-16 h-1 bg-gradient-to-r from-teal-500 to-sky-500 mx-auto rounded-full mt-4"></div>
         </div>
 
         {/* Categories Grid */}
-        <div className="max-screen mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 max-w-6xl mx-auto">
           {categories.map((category) => (
             <Link
               key={category.slug}
               href={`/category/${category.slug}`}
-              className="flex flex-col items-center justify-center px-4 py-5 bg-white rounded-lg shadow-md text-center hover:shadow-lg transition"
+              className="group flex flex-col items-center justify-center p-6 glass-card rounded-2xl text-center hover:-translate-y-1.5 transition-all duration-300"
             >
-              <Image
-                src={category.image}
-                alt={category.name}
-                width={48}
-                height={48}
-                className="w-12 h-12 rounded-full object-cover mb-3 border border-gray-200"
-                loading="lazy"
-              />
-              <span className="text-sm font-medium text-gray-700 text-center">
+              <div className="relative w-16 h-16 rounded-2xl overflow-hidden mb-4 shadow-md border border-slate-100/80 transition-transform duration-300 group-hover:scale-105">
+                <Image
+                  src={category.image}
+                  alt={category.name}
+                  fill
+                  className="object-cover"
+                  sizes="64px"
+                  loading="lazy"
+                />
+              </div>
+              <span className="text-sm font-bold text-slate-700 group-hover:text-teal-600 transition-colors">
                 {category.name}
               </span>
             </Link>

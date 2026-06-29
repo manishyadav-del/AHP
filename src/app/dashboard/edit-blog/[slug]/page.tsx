@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import DashboardLayout from '@/components/DashboardLayout';
 import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { getImageUrl } from '@/utils/imageHelper';
 
 const JoditEditor = dynamic(() => import('jodit-react'), { ssr: false });
 
@@ -278,7 +278,7 @@ export default function EditBlogPage() {
                                     />
                                     {existingImageUrl && (
                                         // eslint-disable-next-line @next/next/no-img-element
-                                        <img src={existingImageUrl} alt="Preview" className="mt-4 w-40 h-auto rounded" />
+                                        <img src={getImageUrl(existingImageUrl)} alt="Preview" className="mt-4 w-40 h-auto rounded" />
                                     )}
                                     {errorMessage && <p className="text-sm text-red-500 mt-2">{errorMessage}</p>}
                                 </div>

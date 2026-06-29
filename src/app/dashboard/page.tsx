@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import { useSelector, useDispatch } from "react-redux";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { getImageUrl } from "@/utils/imageHelper";
 import "react-toastify/dist/ReactToastify.css";
 import { FaEdit, FaEye, FaTrash } from "react-icons/fa";
 
@@ -258,12 +258,15 @@ const DashboardHome: React.FC = () => {
                       {(currentPage - 1) * blogsPerPage + index + 1}
                     </td>
                     <td className="py-3">
-                      <Image
-                        src={blog.blog_feature_image}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getImageUrl(blog.blog_feature_image)}
                         alt="Blog"
-                        width={80}
-                        height={60}
                         className="object-cover rounded-md shadow-sm"
+                        style={{ width: "80px", height: "60px" }}
+                        onError={(e) => {
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=150&q=80";
+                        }}
                       />
                     </td>
                     <td className="py-2 px-2">{blog.blog_title}</td>
