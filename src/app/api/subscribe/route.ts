@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import db from '../../../lib/db';
+import prisma from '@/lib/prisma';
 import { sendMail } from '../../../lib/mail';
 
 interface SubscribeRequestBody {
@@ -43,18 +43,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ message: "Email is required." }, { status: 400 });
     }
 
-    // Check if the email already exists
-    const checkSql = "SELECT * FROM `subscribers` WHERE `email` = ?";
-    const result = await db.query(checkSql, [email]);
-    const existing = Array.isArray(result[0]) ? result[0] : result;
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
 
-    if (existing.length > 0) {
+    // Check if the email already exists for this site
+    const existing = await prisma.subscriber.findUnique({
+      where: {
+        siteId_email: {
+          siteId,
+          email,
+        }
+      }
+    });
+
+    if (existing) {
       return NextResponse.json({ message: "You have already subscribed." }, { status: 409 });
     }
 
-    // Insert the new subscriber
-    const insertSql = "INSERT INTO `subscribers` (`email`) VALUES (?)";
-    await db.query(insertSql, [email]);
+    // Insert the new subscriber using Prisma
+    await prisma.subscriber.create({
+      data: {
+        siteId,
+        email,
+        status: "active",
+      }
+    });
 
     // Send thank-you email (fire-and-forget)
     sendMail({

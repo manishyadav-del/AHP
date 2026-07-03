@@ -1,7 +1,6 @@
 import { createConnector } from "@global/backend-sdk";
 import { revalidatePath } from "next/cache";
-import pool from "@/lib/db";
-import type { RowDataPacket, ResultSetHeader } from "mysql2";
+import prisma from "@/lib/prisma";
 
 interface SyncBlog {
   slug: string;
@@ -27,22 +26,58 @@ const connector = createConnector({
   secret: process.env.GLOBAL_BACKEND_SYNC_SECRET || "your-super-secret-key",
   onPull: async (type: string, queryParams: any) => {
     console.log(`[Sync Connector] onPull request for type: ${type}`, queryParams);
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
     try {
       if (type === 'blogs') {
-        const [rows] = await pool.query(`
-          SELECT b.*, c.category_name 
-          FROM blogs b 
-          LEFT JOIN blog_category c ON b.blog_category_id = c.category_id
-        `);
-        return rows;
+        const posts = await prisma.post.findMany({
+          where: { siteId, deletedAt: null },
+          include: { categories: true, featuredImage: true, author: true }
+        });
+        return posts.map(post => {
+          const primaryCategory = post.categories[0];
+          return {
+            blog_id: post.id,
+            blog_slug: post.slug,
+            blog_title: post.title,
+            blog_description: post.excerpt || '',
+            blog_tag: '',
+            blog_category_id: primaryCategory?.id || '',
+            category_name: primaryCategory?.name || 'Uncategorized',
+            blog_feature_image: post.featuredImage?.secureUrl || post.featuredImage?.url || '',
+            blog_content: post.contentJson || '',
+            blog_author: post.author?.name || post.author?.email || 'Admin',
+            blog_date: post.publishedAt || post.createdAt,
+            status: post.status === 'PUBLISHED' ? '1' : '0',
+          };
+        });
       }
       if (type === 'forms' || type === 'contact') {
-        const [rows] = await pool.query("SELECT * FROM contact ORDER BY created_at DESC");
-        return rows;
+        const submissions = await prisma.contactFormSubmission.findMany({
+          where: { siteId, deletedAt: null },
+          orderBy: { createdAt: 'desc' }
+        });
+        return submissions.map(s => ({
+          id: s.id,
+          name: s.name,
+          email: s.email,
+          phone: s.phone,
+          message: s.message,
+          created_at: s.createdAt,
+          status: s.status
+        }));
       }
       if (type === 'subscribers') {
-        const [rows] = await pool.query("SELECT * FROM subscribers ORDER BY id DESC");
-        return rows;
+        const subs = await prisma.subscriber.findMany({
+          where: { siteId },
+          orderBy: { createdAt: 'desc' }
+        });
+        return subs.map(s => ({
+          id: s.id,
+          email: s.email,
+          name: s.name,
+          status: s.status,
+          created_at: s.createdAt
+        }));
       }
     } catch (error) {
       console.error(`[Sync Connector] Error in onPull for type ${type}:`, error);
@@ -57,71 +92,91 @@ const connector = createConnector({
     // Handle content module synchronization (blogs, categories)
     if (moduleKey === 'content' && data?.blogs && Array.isArray(data.blogs)) {
       console.log(`[Sync Connector] Syncing ${data.blogs.length} blogs from CMS...`);
+      const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
+
       for (const blog of data.blogs) {
         try {
           // 1. Resolve or create Category ID in the local database
-          let categoryId = 1;
           const categoryName = blog.category || 'General';
-          const categorySlug = categoryName
-            .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, '')
-            .trim()
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-');
-          
-          const [catRows] = (await pool.query(
-            "SELECT category_id FROM blog_category WHERE category_name = ? LIMIT 1",
-            [categoryName]
-          )) as [RowDataPacket[], unknown];
+          const categorySlug = categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-          if (catRows && catRows.length > 0) {
-            categoryId = catRows[0].category_id;
-          } else {
-            const [insertResult] = (await pool.query(
-              "INSERT INTO blog_category (category_name, category_slug) VALUES (?, ?)",
-              [categoryName, categorySlug]
-            )) as [ResultSetHeader, unknown];
-            categoryId = insertResult.insertId;
+          let category = await prisma.category.findFirst({
+            where: { siteId, name: categoryName }
+          });
+
+          if (!category) {
+            category = await prisma.category.create({
+              data: { siteId, name: categoryName, slug: categorySlug }
+            });
           }
 
-          // 2. Map fields and perform upsert (ON DUPLICATE KEY UPDATE)
-          const blogDate = blog.publishedAt || blog.createdAt || new Date();
-          const dbStatus = blog.status === 'published' ? '1' : '0';
+          // 2. Handle featured image
+          let featuredImageId: string | undefined;
+          if (blog.featuredImage) {
+            let media = await prisma.media.findFirst({
+              where: { siteId, url: blog.featuredImage }
+            });
+            if (!media) {
+              media = await prisma.media.create({
+                data: {
+                  siteId,
+                  fileName: `${blog.slug}-feature-image`,
+                  publicId: `${blog.slug}-feature-image`,
+                  url: blog.featuredImage,
+                  secureUrl: blog.featuredImage,
+                  isImage: true,
+                }
+              });
+            }
+            featuredImageId = media.id;
+          }
 
-          const upsertQuery = `
-            INSERT INTO blogs (
-              blog_slug, blog_title, blog_description, blog_tag, 
-              blog_category_id, blog_feature_image, blog_content, 
-              blog_author, blog_date, status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-              blog_title = VALUES(blog_title),
-              blog_description = VALUES(blog_description),
-              blog_tag = VALUES(blog_tag),
-              blog_category_id = VALUES(blog_category_id),
-              blog_feature_image = VALUES(blog_feature_image),
-              blog_content = VALUES(blog_content),
-              blog_author = VALUES(blog_author),
-              blog_date = VALUES(blog_date),
-              status = VALUES(status)
-          `;
+          // 3. Upsert Post
+          const existing = await prisma.post.findUnique({
+            where: {
+              siteId_slug: { siteId, slug: blog.slug }
+            }
+          });
 
-          await pool.execute(upsertQuery, [
-            blog.slug,
-            blog.title || 'Untitled Post',
-            blog.excerpt || blog.title || '',
-            blog.category || '',
-            categoryId,
-            blog.featuredImage || '',
-            blog.content || '',
-            blog.author || 'Admin',
-            new Date(blogDate).toISOString().slice(0, 19).replace('T', ' '),
-            dbStatus
-          ]);
+          const publishedDate = blog.publishedAt || blog.createdAt || new Date();
+          const isPublished = blog.status === 'published' || blog.status === '1';
+
+          if (existing) {
+            await prisma.post.update({
+              where: { id: existing.id },
+              data: {
+                title: blog.title || 'Untitled Post',
+                excerpt: blog.excerpt || '',
+                contentJson: blog.content || '',
+                publishedAt: new Date(publishedDate),
+                status: isPublished ? 'PUBLISHED' : 'DRAFT',
+                featuredImageId,
+                categories: {
+                  set: [{ id: category.id }]
+                }
+              }
+            });
+          } else {
+            await prisma.post.create({
+              data: {
+                siteId,
+                slug: blog.slug,
+                title: blog.title || 'Untitled Post',
+                excerpt: blog.excerpt || '',
+                contentJson: blog.content || '',
+                publishedAt: new Date(publishedDate),
+                status: isPublished ? 'PUBLISHED' : 'DRAFT',
+                featuredImageId,
+                categories: {
+                  connect: [{ id: category.id }]
+                }
+              }
+            });
+          }
 
           console.log(`[Sync Connector] Successfully synced blog: ${blog.title} (${blog.slug})`);
-        } catch (error) {
-          console.error(`[Sync Connector] Error syncing blog (${blog.slug}):`, error);
+        } catch (error: any) {
+          console.error(`[Sync Connector] Error syncing blog (${blog?.slug}):`, error);
         }
       }
     }

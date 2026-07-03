@@ -1,76 +1,64 @@
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db';
-import { RowDataPacket } from 'mysql2';
+import prisma from '@/lib/prisma';
 
-// Define types for category and blog
-interface Category extends RowDataPacket {
-  category_id: number;
-  category_name: string;
-  category_slug: string;
-}
-
-interface Blog extends RowDataPacket {
-  blog_id: number;
-  blog_slug: string;
-  blog_title: string;
-  blog_description: string;
-  blog_tag: string;
-  blog_category_id: number;
-  blog_feature_image: string;
-  blog_content: string;
-  blog_author: string;
-  blog_date: string;
-  blog_timestamp: string;
-  status: string;
-  category_name: string;
-  category_slug: string;
-}
-
-type CategoryWithBlogs = Category & {
-  blogs: Blog[];
-};
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const filterSlug = searchParams.get('slug');
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || "ahealthplace";
 
-    // Fetch categories
-    const [categories] = await pool.query<Category[]>(
-      `SELECT category_id, category_name, category_slug FROM blog_category`
-    );
+    // Fetch all categories for the site
+    const categories = await prisma.category.findMany({
+      where: { siteId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    });
 
-    // Fetch blogs, optionally filtered by category slug
-    let blogsQuery = `
-      SELECT 
-        b.*, 
-        c.category_name, 
-        c.category_slug 
-      FROM blogs b
-      JOIN blog_category c ON b.blog_category_id = c.category_id
-      WHERE b.status = '1'
-    `;
-    const queryParams: (string | number)[] = [];
+    // Fetch published posts for the site
+    const posts = await prisma.post.findMany({
+      where: { siteId, status: "PUBLISHED", deletedAt: null },
+      orderBy: { publishedAt: "desc" },
+      include: {
+        categories: true,
+        featuredImage: true,
+        author: { select: { name: true, email: true } },
+      },
+    });
 
-    if (filterSlug) {
-      blogsQuery += ` AND c.category_slug = ?`;
-      queryParams.push(filterSlug);
-    }
+    // Map categories to the legacy schema expected by the frontend UI
+    const categoryMap = categories.map((cat) => {
+      const catPosts = posts
+        .filter((post) => post.categories.some((c) => c.id === cat.id))
+        .map((post) => ({
+          blog_id: post.id,
+          blog_slug: post.slug,
+          blog_title: post.title,
+          blog_description: post.excerpt || '',
+          blog_tag: '',
+          blog_category_id: cat.id,
+          blog_feature_image: post.featuredImage?.secureUrl || post.featuredImage?.url || '/technology.jpg',
+          blog_content: post.contentJson || '',
+          blog_author: post.author?.name || post.author?.email?.split('@')[0] || 'Admin',
+          blog_date: post.publishedAt || post.createdAt,
+          status: '1',
+          category_name: cat.name,
+          category_slug: cat.slug,
+        }));
 
-    const [blogs] = await pool.query<Blog[]>(blogsQuery, queryParams);
-
-    // Map categories to their blogs
-    const categoryMap: CategoryWithBlogs[] = categories.map((category) => {
-      const categoryBlogs = blogs.filter(
-        (blog) => blog.blog_category_id === category.category_id
-      );
       return {
-        ...category,
-        blogs: categoryBlogs,
+        category_id: cat.id,
+        category_name: cat.name,
+        category_slug: cat.slug,
+        blogs: catPosts,
       };
     });
 
-    // If filtering by slug, only return that category with blogs
+    // If filtering by slug, only return that category
     if (filterSlug) {
       const filteredCategory = categoryMap.find(
         (cat) => cat.category_slug === filterSlug
@@ -84,7 +72,6 @@ export async function GET(request: Request) {
       return NextResponse.json({ data: filteredCategory });
     }
 
-    // Otherwise return all categories with their blogs
     return NextResponse.json({ data: categoryMap });
   } catch (error) {
     console.error('Error fetching categories and blogs:', error);

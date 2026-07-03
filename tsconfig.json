@@ -19,7 +19,11 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@global/global-backend-next": ["./src/lib/global-backend-next.tsx"],
+      "@global/global-backend-next/*": ["./src/lib/global-backend-next.tsx"],
+      "@global/backend-sdk": ["./src/lib/backend-sdk-shim.ts"],
+      "@global/backend-sdk/*": ["./src/lib/backend-sdk-shim.ts"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/types/**/*.d.ts"],

@@ -1,55 +1,43 @@
-import db from "../../../lib/db";
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 
 export async function POST(request: Request) {
   try {
     const data = await request.json();
 
     if (!data.name || !data.value) {
-      return new Response(
-        JSON.stringify({ error: 'Name and value are required' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+      return NextResponse.json({ error: 'Name and value are required' }, { status: 400 });
     }
 
-    const query = `
-      INSERT INTO cookies (name, value, domain, expires)
-      VALUES (?, ?, ?, ?)
-    `;
-
-    const expiresDate = data.expires
-      ? new Date(data.expires).toISOString().slice(0, 19).replace('T', ' ')
-      : null;
-
-    const [result] = await db.execute(query, [
-      data.name,
-      data.value,
-      data.domain || null,
-    //   data.path || null,
-      expiresDate,
-    //   data.httpOnly ? 1 : 0,
-    //   data.secure ? 1 : 0,
-    ]);
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
+    
+    // Log the cookie consent inside Prisma
+    try {
+      await prisma.cookieConsentLog.create({
+        data: {
+          siteId,
+          visitorId: data.domain || 'unknown',
+          accepted: data.consent === true || data.value === 'accepted',
+          analytics: true,
+          marketing: true,
+        }
+      });
+    } catch (logErr) {
+      console.error('[CookieConsentLog Warning] Failed to log consent in database:', logErr);
+    }
 
     // Build cookie string for Set-Cookie header
-    let cookieStr = `${data.name}=${data.value};`;
-    if (data.domain) cookieStr += ` Domain=${data.domain};`;
-    if (expiresDate) cookieStr += ` Expires=${new Date(expiresDate).toUTCString()};`;
+    const expiresDate = data.expires ? new Date(data.expires) : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    let cookieStr = `${data.name}=${data.value}; Path=/; SameSite=Lax; Expires=${expiresDate.toUTCString()};`;
+    if (data.domain && !data.domain.includes('localhost') && !data.domain.includes('127.0.0.1')) {
+      cookieStr += ` Domain=${data.domain};`;
+    }
 
-    return new Response(
-      JSON.stringify({ success: true, insertedId: result.constructor }),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Set-Cookie': cookieStr,
-        },
-      }
-    );
+    const response = NextResponse.json({ success: true });
+    response.headers.set('Set-Cookie', cookieStr);
+    return response;
   } catch (error) {
-    console.error('DB Error:', error);
-    return new Response(
-      JSON.stringify({ error: 'Database error' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    console.error('Consent error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

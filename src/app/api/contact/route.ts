@@ -1,51 +1,42 @@
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db'; // make sure your DB connection is correctly exported here
+import prisma from '@/lib/prisma';
 import { sendMail } from '@/lib/mail';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, email, message } = body;
+    const { name, email, message, phone } = body;
 
     // Validate input
     if (!name || !email || !message) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
     }
 
-    // Insert into DB
-    await pool.query(
-      'INSERT INTO contact (name, email, message) VALUES (?, ?, ?)',
-      [name, email, message]
-    );
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
 
-    // Sync submission to Global Backend Forms API
-    try {
-      const apiKey = process.env.GLOBAL_BACKEND_API_KEY || 'gbl_api_key_main_2024_v2';
-      const rawBackendUrl = process.env.NEXT_PUBLIC_GLOBAL_BACKEND_URL || 'http://127.0.0.1:3000';
-      const backendUrl = rawBackendUrl.replace('localhost', '127.0.0.1');
-      
-      const formsRes = await fetch(`${backendUrl}/api/forms`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          formType: 'contact',
-          name,
-          email,
-          message,
-        }),
-      });
-
-      if (!formsRes.ok) {
-        const errorData = await formsRes.json().catch(() => ({}));
-        console.error('[Forms Sync Warning] Failed to sync contact submission to backend:', errorData.error || formsRes.statusText);
-      } else {
-        console.log('[Forms Sync] Successfully synced contact submission to global backend.');
+    // Insert into DB using Prisma
+    const submission = await prisma.contactFormSubmission.create({
+      data: {
+        siteId,
+        name,
+        email,
+        phone: phone || null,
+        message,
+        status: 'new'
       }
-    } catch (syncError) {
-      console.error('[Forms Sync Warning] Connection to global backend forms API failed:', syncError);
+    });
+
+    // Also trigger the event bus if listeners are registered
+    try {
+      const { EventBus } = await import('@/core/events');
+      const site = await prisma.site.findUnique({ where: { id: siteId } });
+      EventBus.emit("contact_form.submitted", {
+        submission,
+        lead: null,
+        site
+      });
+    } catch (busError) {
+      console.error('[EventBus Warning] Failed to trigger contact form event:', busError);
     }
 
     // Send confirmation email to the user (only if local SMTP is configured)
@@ -84,9 +75,13 @@ export async function POST(req: Request) {
 
 export async function GET() {
   try {
-    const result = await pool.query('SELECT id, name, message, created_at FROM contact ORDER BY created_at DESC LIMIT 5');
-    const rows = result[0] || result;
-    return NextResponse.json({ success: true, submissions: rows });
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
+    const submissions = await prisma.contactFormSubmission.findMany({
+      where: { siteId, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      take: 5
+    });
+    return NextResponse.json({ success: true, submissions });
   } catch (error) {
     console.error('Error fetching contact forms:', error);
     return NextResponse.json({ error: 'Server error', details: (error as Error).message }, { status: 500 });

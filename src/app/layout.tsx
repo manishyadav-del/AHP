@@ -1,22 +1,23 @@
-'use client';
-
+import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { headers } from "next/headers";
 
-import 'react-toastify/dist/ReactToastify.css';
+// ── Backend shell imports ─────────────────────────────────────────────────
+import AuthProvider from "@/components/providers/SessionProvider";
+import ThemeProvider from "@/components/providers/ThemeProvider";
+import SessionTimeoutHandler from "@/components/utils/SessionTimeoutHandler";
+import { Toaster } from "sonner";
+import "@/core/listeners";
+
+// ── Frontend imports ──────────────────────────────────────────────────────
+import "react-toastify/dist/ReactToastify.css";
 import Footer from "@/common/footer";
+import Header from "@/common/header";
 import CookieConsent from "@/components/CookieConsent";
 import VisitorTracker from "@/components/VisitorTracker";
-
-
-import Header from "@/common/header";
 import LeadPopup from "@/components/LeadPopup";
-
-// Import the Redux provider
 import { ReduxProvider } from "@/redux/provider";
-import { GlobalBackendProvider } from '@global/global-backend-next';
-import { globalBackendClient } from '@/lib/global-backend';
-import { usePathname } from "next/navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,43 +29,76 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// const metadata: Metadata = {
-//   title: "A Health Place",
-//   description: "A free to use service for all your health information needs.",
-// };
+export const metadata: Metadata = {
+  title: "A Health Place",
+  description: "A free to use service for all your health information needs.",
+};
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
-export default function RootLayout({
+/**
+ * Paths that render the admin/CRM shell instead of the public site layout.
+ * Do NOT modify this unless adding a new admin-only route segment.
+ */
+function isAdminPath(pathname: string): boolean {
+  return (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/crm") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password") ||
+    pathname.startsWith("/maintenance") ||
+    pathname.startsWith("/preview")
+  );
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const pathname = headersList.get("x-pathname") || "";
 
-  const pathname = usePathname();
-  const isDashboardRoute = pathname.startsWith('/dashboard');
+  // ── Admin / CRM / Auth shell ────────────────────────────────────────────
+  // Rendered for /admin, /crm, /login, /forgot-password, /reset-password, /preview, /maintenance
+  if (isAdminPath(pathname)) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <head />
+        <body>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <AuthProvider>
+              <SessionTimeoutHandler timeoutMinutes={30} />
+              {children}
+              <Toaster richColors position="top-right" closeButton />
+            </AuthProvider>
+          </ThemeProvider>
+        </body>
+      </html>
+    );
+  }
+
+  // ── Public site layout ─────────────────────────────────────────────────
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        cz-shortcut-listen="true"
         suppressHydrationWarning
       >
-        <GlobalBackendProvider client={globalBackendClient}>
+        <AuthProvider>
           <ReduxProvider>
-            {/* Add the Header component */}
-            {!isDashboardRoute && <Header />}
-            {/* The 'children' prop renders the content of the current page */}
-            <main className="min-h-screen pt-20">
-              {children}
-            </main>
-
-            {/* Add the Footer component */}
-            {!isDashboardRoute && <Footer />}
+            <Header />
+            <main className="min-h-screen pt-20">{children}</main>
+            <Footer />
             <CookieConsent />
             <VisitorTracker />
             <LeadPopup />
           </ReduxProvider>
-        </GlobalBackendProvider>
+        </AuthProvider>
       </body>
     </html>
   );

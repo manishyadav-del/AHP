@@ -1,19 +1,10 @@
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db';
-import { RowDataPacket } from 'mysql2';
-
-interface BlogRow extends RowDataPacket {
-  blog_slug: string;
-  blog_date: string;
-}
-
-interface CategoryRow extends RowDataPacket {
-  category_slug: string;
-}
+import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   try {
     const domain = process.env.GLOBAL_BACKEND_DOMAIN || 'localhost:3001';
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
     const baseUrl = `http://${domain}`;
 
     // 1. Static Pages
@@ -29,15 +20,17 @@ export async function GET() {
       '/blogs',
     ];
 
-    // 2. Fetch published blogs from website local database
-    const [blogs] = await pool.query<BlogRow[]>(
-      "SELECT blog_slug, blog_date FROM blogs WHERE status = '1'"
-    );
+    // 2. Fetch published blogs from website local database using Prisma
+    const blogs = await prisma.post.findMany({
+      where: { siteId, status: 'PUBLISHED', deletedAt: null },
+      select: { slug: true, publishedAt: true, createdAt: true }
+    });
 
-    // 3. Fetch categories from website local database
-    const [categories] = await pool.query<CategoryRow[]>(
-      "SELECT category_slug FROM blog_category"
-    );
+    // 3. Fetch categories from website local database using Prisma
+    const categories = await prisma.category.findMany({
+      where: { siteId, deletedAt: null },
+      select: { slug: true }
+    });
 
     // 4. Construct XML
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
@@ -55,9 +48,10 @@ export async function GET() {
 
     // Dynamic Blogs
     for (const blog of blogs) {
-      const lastmod = blog.blog_date ? new Date(blog.blog_date).toISOString() : new Date().toISOString();
+      const dateVal = blog.publishedAt || blog.createdAt;
+      const lastmod = dateVal ? new Date(dateVal).toISOString() : new Date().toISOString();
       xml += `  <url>\n`;
-      xml += `    <loc>${baseUrl}/blogs/${blog.blog_slug}</loc>\n`;
+      xml += `    <loc>${baseUrl}/blogs/${blog.slug}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>monthly</changefreq>\n`;
       xml += `    <priority>0.6</priority>\n`;
@@ -66,9 +60,9 @@ export async function GET() {
 
     // Dynamic Categories
     for (const cat of categories) {
-      if (cat.category_slug) {
+      if (cat.slug) {
         xml += `  <url>\n`;
-        xml += `    <loc>${baseUrl}/category/${cat.category_slug}</loc>\n`;
+        xml += `    <loc>${baseUrl}/category/${cat.slug}</loc>\n`;
         xml += `    <lastmod>${new Date().toISOString()}</lastmod>\n`;
         xml += `    <changefreq>weekly</changefreq>\n`;
         xml += `    <priority>0.5</priority>\n`;

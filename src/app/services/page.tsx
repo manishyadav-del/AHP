@@ -194,11 +194,13 @@ export default function ServicesPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch('/api/dashboard/services?visibleOnly=true', { cache: 'no-store' })
+    const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
+    fetch(`/api/services/public?siteId=${siteId}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled) {
-          setServices(data.services || []);
+          // The public API returns { success: true, data: { services } }
+          setServices(data.data?.services || data.services || []);
           setError(null);
         }
       })

@@ -65,9 +65,10 @@ interface Category {
   image: string;
 }
 
-function stripHtml(html: string | undefined): string {
+function stripHtml(html: any): string {
   if (!html) return '';
-  return html.replace(/<[^>]*>/g, '');
+  const str = typeof html === 'string' ? html : (typeof html === 'object' ? JSON.stringify(html) : String(html));
+  return str.replace(/<[^>]*>/g, '');
 }
 
 const BlogsPage: React.FC<{ pagePath?: string }> = ({ pagePath }) => {
