@@ -10,7 +10,7 @@ import { globalBackendService } from '@/services/global-backend.service';
 
 // Interface for a blog post
 interface BlogPost {
-  blog_id: number;
+  blog_id: string | number;
   blog_slug: string;
   blog_title: string;
   blog_description: string;
@@ -78,7 +78,7 @@ const AboutUsPage: React.FC = () => {
 
         if (globalBlogs.length > 0) {
           const formattedData = globalBlogs.slice(0, 3).map((blog) => ({
-            blog_id: parseInt(blog.id) || 0,
+            blog_id: blog.id || blog.slug,
             blog_slug: blog.slug,
             blog_title: blog.title,
             blog_description: blog.description,

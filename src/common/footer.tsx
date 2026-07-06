@@ -38,6 +38,10 @@ const Footer: React.FC = () => {
     return null;
   };
 
+  const getFooterLinkHref = (link: { href?: string; url?: string; path?: string } | null | undefined) => {
+    return link?.href || link?.url || link?.path || '#';
+  };
+
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -118,7 +122,7 @@ const Footer: React.FC = () => {
                   <ul className="space-y-3">
                     {col.links?.map((link: any, lIdx: number) => (
                       <li key={lIdx}>
-                        <Link href={link.href || link.url || link.path || "#"} className="text-sm text-gray-400 hover:text-white transition duration-200">
+                        <Link href={getFooterLinkHref(link)} className="text-sm text-gray-400 hover:text-white transition duration-200">
                           {link.label || link.name || ""}
                         </Link>
                       </li>

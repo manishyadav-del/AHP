@@ -1,0 +1,39 @@
+name: CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types:
+      - completed
+
+jobs:
+  build:
+    runs-on: self-hosted
+
+    steps:
+    - name: Login to Docker Hub
+      run: echo ${{ secrets.DOCKER_PASSWORD }} | sudo docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+
+    - name: Pull image from Docker Hub
+      run: sudo docker pull doitformellc/ahealthplace-website:latest
+
+    - name: Delete old container
+      run: sudo docker rm -f ahealthplace-website-container || true
+
+    - name: Run Docker Container
+      run: |
+       sudo docker run -d -p 3001:3000 --name ahealthplace-website-container \
+        -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
+        -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
+        -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \
+        -e SITE_ID="${{ secrets.SITE_ID }}" \
+        -e NEXT_PUBLIC_SITE_ID="${{ secrets.NEXT_PUBLIC_SITE_ID }}" \
+        -e NEXT_PUBLIC_GLOBAL_BACKEND_URL="${{ secrets.NEXT_PUBLIC_GLOBAL_BACKEND_URL }}" \
+        -e NEXT_PUBLIC_GLOBAL_BACKEND_API_KEY="${{ secrets.GLOBAL_BACKEND_API_KEY }}" \
+        -e GLOBAL_BACKEND_SYNC_SECRET="${{ secrets.GLOBAL_BACKEND_SYNC_SECRET }}" \
+        -e GLOBAL_BACKEND_API_KEY="${{ secrets.GLOBAL_BACKEND_API_KEY }}" \
+        -e GLOBAL_BACKEND_WEBSITE_ID="${{ secrets.GLOBAL_BACKEND_WEBSITE_ID }}" \
+        -e NEXT_PUBLIC_GLOBAL_BACKEND_WEBSITE_ID="${{ secrets.NEXT_PUBLIC_GLOBAL_BACKEND_WEBSITE_ID }}" \
+        -e GLOBAL_BACKEND_DOMAIN="${{ secrets.GLOBAL_BACKEND_DOMAIN }}" \
+        -e GLOBAL_BACKEND_API_URL="${{ secrets.GLOBAL_BACKEND_API_URL }}" \
+        doitformellc/ahealthplace-website:latest
