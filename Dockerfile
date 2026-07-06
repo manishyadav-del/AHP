@@ -12,6 +12,7 @@ RUN npm ci
 
 # Copy rest of the project
 COPY . .
+RUN chmod +x docker-entrypoint.sh
 
 # Build Next.js app
 ARG DATABASE_URL=mysql://user:pass@127.0.0.1:3306/difm_pmt
@@ -21,4 +22,4 @@ RUN DATABASE_URL=$DATABASE_URL npm run build
 EXPOSE 3000
 
 # Start app
-CMD ["npm", "start"]
+CMD ["./docker-entrypoint.sh"]
