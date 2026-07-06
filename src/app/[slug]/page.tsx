@@ -123,6 +123,67 @@ const customComponents = {
     );
   },
 
+  blogs: ({ content, settings }: any) => {
+    return (
+      <div 
+        className="py-20 px-6 bg-gray-50"
+        style={{
+          paddingTop: settings.paddingTop != null ? `${settings.paddingTop}px` : undefined,
+          paddingBottom: settings.paddingBottom != null ? `${settings.paddingBottom}px` : undefined,
+          backgroundColor: settings.backgroundColor || undefined,
+        }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-extrabold text-gray-900 mb-4">{content.heading || 'Latest Blog Posts'}</h2>
+            {content.subheading && <p className="text-gray-500 text-lg">{content.subheading}</p>}
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {(content.items || []).map((post: any, i: number) => {
+              const featImage = post.featuredImage?.secureUrl || post.featuredImage?.url || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80';
+              return (
+                <article key={i} className="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm flex flex-col h-full hover:shadow-md transition-shadow duration-300">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+                    <img 
+                      src={featImage} 
+                      alt={post.title} 
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" 
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <div className="flex items-center gap-2 mb-3">
+                      {post.categories?.map((cat: any, cIdx: number) => (
+                        <span key={cIdx} className="px-2 py-0.5 bg-teal-50 text-teal-700 text-[10px] font-bold rounded uppercase tracking-wider">
+                          {cat.name}
+                        </span>
+                      ))}
+                      <time className="text-[11px] text-gray-400 ml-auto">
+                        {new Date(post.publishedAt || post.createdAt).toLocaleDateString()}
+                      </time>
+                    </div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2">
+                      <a href={`/blogs/${post.slug}`} className="hover:text-teal-600 transition-colors">
+                        {post.title}
+                      </a>
+                    </h3>
+                    <p className="text-gray-500 text-sm mb-4 line-clamp-3 leading-relaxed">
+                      {post.excerpt}
+                    </p>
+                    <div className="mt-auto pt-4 border-t border-gray-50 flex items-center">
+                      <a href={`/blogs/${post.slug}`} className="text-teal-600 hover:text-teal-700 font-bold text-sm flex items-center gap-1">
+                        Read Article <span>→</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  },
+
   features: ({ content, settings }: any) => {
     return (
       <div 
@@ -353,10 +414,23 @@ const customComponents = {
   }
 };
 
+// Slugs that belong to admin/system routes and should never be resolved as CMS pages
+const RESERVED_SLUGS = new Set([
+  'dashboard', 'admin', 'login', 'preview', 'api', 'crm',
+  'maintenance', 'forgot-password', 'reset-password',
+  'sitemap.xml', 'robots.txt', '_next', 'favicon.ico',
+]);
+
 export default function DynamicCMSPage() {
   const params = useParams();
   const rawSlug = params?.slug;
   const slug = Array.isArray(rawSlug) ? '/' + rawSlug.join('/') : (rawSlug ? `/${rawSlug}` : '/');
+
+  // Short-circuit for admin/system routes that are never CMS pages
+  const baseSegment = (Array.isArray(rawSlug) ? rawSlug[0] : rawSlug) || '';
+  if (RESERVED_SLUGS.has(baseSegment.toLowerCase())) {
+    notFound();
+  }
 
   const sdk = useGlobalBackend();
   const { page, loading, error } = usePageContent(sdk, slug);

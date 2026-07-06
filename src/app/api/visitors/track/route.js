@@ -6,7 +6,15 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req) {
   try {
-    const body = await req.json();
+    let body = {};
+    try {
+      const text = await req.text();
+      if (text) {
+        body = JSON.parse(text);
+      }
+    } catch (e) {
+      console.warn("Failed to parse visitor track payload JSON:", e.message);
+    }
     const { projectId, sessionId, page, device, browser, source, country } = body;
 
     const siteId = process.env.NEXT_PUBLIC_SITE_ID || "ahealthplace";

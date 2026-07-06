@@ -48,7 +48,7 @@ const TopBar: React.FC = () => {
       });
       if (response.ok) {
         dispatch(logout()); // ✅ Dispatch logout thunk
-        router.push('/dashboard/login');
+        router.push('/login');
       } else {
         alert('Logout failed');
       }
@@ -125,19 +125,19 @@ const TopBar: React.FC = () => {
               <div className="absolute right-0 mt-2 w-56 bg-white shadow-lg rounded-lg py-2 z-50 ring-1 ring-black ring-opacity-5">
                 <button
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                  onClick={() => handleNavigate('/dashboard/profile')}
+                  onClick={() => handleNavigate('/admin/settings')}
                 >
                   My Profile
                 </button>
                 <button
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                  onClick={() => handleNavigate('/dashboard/blog-table')}
+                  onClick={() => handleNavigate('/admin/blogs')}
                 >
                   View Blog
                 </button>
                 <button
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 w-full text-left"
-                  onClick={() => handleNavigate('/dashboard/settings')}
+                  onClick={() => handleNavigate('/admin/settings')}
                 >
                   Account Setting
                 </button>

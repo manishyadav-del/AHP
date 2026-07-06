@@ -31,16 +31,18 @@ export default function FAQsPage() {
   const rawBackendUrl = process.env.NEXT_PUBLIC_GLOBAL_BACKEND_URL || 'http://localhost:3000';
   const backendUrl = rawBackendUrl.replace('localhost', '127.0.0.1');
 
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
   useEffect(() => {
     async function fetchFAQs() {
       try {
         setLoading(true);
-        const res = await fetch(`${backendUrl}/api/faqs/public?apiKey=${apiKey}`, {
+        const res = await fetch('/api/faq', {
           cache: 'no-store'
         });
         if (!res.ok) throw new Error('Failed to load FAQs');
         const data = await res.json();
-        setFaqs(data.faqs || []);
+        setFaqs(data?.data?.faqs || data?.faqs || []);
         setError(null);
       } catch (err: any) {
         setError(err.message || 'Could not fetch FAQs from global backend.');
@@ -49,7 +51,7 @@ export default function FAQsPage() {
       }
     }
     fetchFAQs();
-  }, [backendUrl, apiKey]);
+  }, [refreshTrigger]);
 
   const handleAskQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +61,7 @@ export default function FAQsPage() {
       setIsSubmitting(true);
       setSubmitStatus(null);
 
-      const res = await fetch(`${backendUrl}/api/faqs/public?apiKey=${apiKey}`, {
+      const res = await fetch('/api/faq', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,9 +76,10 @@ export default function FAQsPage() {
 
       setSubmitStatus({
         type: 'success',
-        message: 'Your question has been submitted successfully and is pending administrator review and answer.',
+        message: 'Your question has been submitted successfully and is now live.',
       });
       setQuestion('');
+      setRefreshTrigger(prev => prev + 1);
     } catch (err: any) {
       setSubmitStatus({
         type: 'error',

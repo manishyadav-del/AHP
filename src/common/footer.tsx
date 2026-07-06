@@ -118,8 +118,8 @@ const Footer: React.FC = () => {
                   <ul className="space-y-3">
                     {col.links?.map((link: any, lIdx: number) => (
                       <li key={lIdx}>
-                        <Link href={link.href} className="text-sm text-gray-400 hover:text-white transition duration-200">
-                          {link.label}
+                        <Link href={link.href || link.url || link.path || "#"} className="text-sm text-gray-400 hover:text-white transition duration-200">
+                          {link.label || link.name || ""}
                         </Link>
                       </li>
                     ))}

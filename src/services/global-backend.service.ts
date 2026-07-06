@@ -368,8 +368,7 @@ class GlobalBackendService {
    */
   async getLegalPage(type: string): Promise<any> {
     try {
-      const data = await globalBackendClient.fetch<{ legalPage?: any; data?: any }>(`/legal/public/${encodeURIComponent(type)}`);
-      return data.legalPage || data.data || null;
+      return await globalBackendClient.getLegalPage(type);
     } catch (error) {
       console.error(`Failed to fetch legal page ${type}:`, error);
       return null;

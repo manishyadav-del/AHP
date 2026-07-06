@@ -69,7 +69,7 @@ export default function Sidebar() {
             <ul className="pl-6 mt-3 space-y-4 text-sm">
               <li>
                 <Link
-                  href="/dashboard"
+                  href="/admin/dashboard"
                   className="hover:text-white font-normal p-2 block"
                 >
                   Total Data
@@ -77,7 +77,7 @@ export default function Sidebar() {
               </li>
               <li>
                 <Link
-                  href="/dashboard/add-blog"
+                  href="/admin/blogs"
                   className="hover:text-white font-normal p-2 block"
                 >
                   Add Blog
@@ -85,7 +85,7 @@ export default function Sidebar() {
               </li>
               <li>
                 <Link
-                  href="/dashboard/add-magazine"
+                  href="/admin/blogs"
                   className="hover:text-white font-normal p-2 block"
                 >
                   Add Magazine
@@ -93,7 +93,7 @@ export default function Sidebar() {
               </li>
               <li>
                 <Link
-                  href="/dashboard/services"
+                  href="/admin/services"
                   className="hover:text-white font-normal p-2 block flex items-center gap-2"
                 >
                   <Briefcase className="w-4 h-4" /> Services
@@ -121,7 +121,7 @@ export default function Sidebar() {
             <ul className="pl-6 mt-3 space-y-4 text-sm">
               <li>
                 <Link
-                  href="/dashboard/blog-table"
+                  href="/admin/blogs"
                   className="hover:text-white font-normal p-2 block"
                 >
                   Blogs
@@ -129,7 +129,7 @@ export default function Sidebar() {
               </li>
               <li>
                 <Link
-                  href="/dashboard/magazine-table"
+                  href="/admin/blogs"
                   className="hover:text-white font-normal p-2 block"
                 >
                   Magazines
@@ -141,7 +141,7 @@ export default function Sidebar() {
 
         {/* Profile Link */}
         <Link
-          href="/dashboard/profile"
+          href="/admin/settings"
           className="flex items-center gap-2 px-3 py-2 hover:bg-slate-700/70 hover:text-green-600 transition"
         >
           <User className="w-7 h-7" />
@@ -150,7 +150,7 @@ export default function Sidebar() {
 
         {/* Settings Link */}
         <Link
-          href="/dashboard/settings"
+          href="/admin/settings"
           className="flex items-center gap-2 px-3 py-2 hover:bg-slate-700/70 hover:text-green-600 transition"
         >
           <Settings className="w-7 h-7" />

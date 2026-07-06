@@ -30,7 +30,7 @@ export default function Header() {
           { name: 'CONTACT', href: '/contact' },
         ];
 
-  const logoSrc = getImageUrl(settings?.brand?.logo || headerSettings?.logo || '/Logo-web.png');
+  const logoSrc = getImageUrl(settings?.brand?.logo || headerSettings?.logoUrl || headerSettings?.logo || '/Logo-web.png');
   const isSticky = headerSettings?.sticky ?? true;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -42,9 +42,16 @@ export default function Header() {
 
   return (
     <header className={`${isSticky ? 'fixed' : 'absolute'} top-0 left-0 w-full z-50 bg-slate-50/80 backdrop-blur-md border-b border-slate-200/50 shadow-sm font-sans antialiased`}>
-      {headerSettings?.announcementBarActive && headerSettings.announcementBarText && (
-        <div className="bg-gradient-to-r from-teal-600 to-sky-600 text-white py-2 px-4 text-center text-xs font-bold tracking-wide uppercase w-full">
-          {headerSettings.announcementBarText}
+      {((headerSettings?.announcementBar?.enabled ?? headerSettings?.announcementBarActive) && 
+        (headerSettings?.announcementBar?.text ?? headerSettings?.announcementBarText)) && (
+        <div 
+          className="py-2 px-4 text-center text-xs font-bold tracking-wide uppercase w-full transition-all"
+          style={{
+            backgroundColor: headerSettings?.announcementBar?.bgColor || '#0d9488',
+            color: headerSettings?.announcementBar?.textColor || '#ffffff'
+          }}
+        >
+          {headerSettings?.announcementBar?.text ?? headerSettings?.announcementBarText}
         </div>
       )}
       <div className="container mx-auto px-4 py-3 md:py-4 flex items-center justify-between max-w-[1400px]">

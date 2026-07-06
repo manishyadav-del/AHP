@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
-    const siteId = searchParams.get("siteId") || process.env.NEXT_PUBLIC_SITE_ID || "ahealthplace";
+    const siteId = searchParams.get("siteId") || process.env.NEXT_PUBLIC_SITE_ID || "cmr4ov7l60002uqkwt9s29udq";
     const location = searchParams.get("location") || "header"; // "header" or "footer"
     const lookupKey = (location === "header" || location === "main") ? "main" : location;
 

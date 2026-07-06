@@ -107,11 +107,14 @@ export async function proxy(request) {
   }
 
   // --------------- Maintenance Mode Check (public pages only) ---------------
-  if (!shouldSkipMaintenanceCheck(pathname) && process.env.NODE_ENV !== "development") {
+  if (!shouldSkipMaintenanceCheck(pathname)) {
     try {
       const settingsRes = await fetch(
         `${url.origin}/api/settings?siteId=${encodeURIComponent(siteId)}`,
-        { headers: { "x-internal-check": "1" } }
+        { 
+          headers: { "x-internal-check": "1" },
+          cache: "no-store"
+        }
       );
 
       if (settingsRes.ok) {
@@ -120,17 +123,11 @@ export async function proxy(request) {
         const isMaintenanceMode = ws?.maintenanceMode === true;
 
         if (isMaintenanceMode) {
-          const hasSession =
-            request.cookies.has("next-auth.session-token") ||
-            request.cookies.has("__Secure-next-auth.session-token");
-
-          if (!hasSession) {
-            const maintenanceUrl = new URL("/maintenance", url);
-            if (ws.maintenanceMessage) {
-              maintenanceUrl.searchParams.set("message", ws.maintenanceMessage);
-            }
-            return NextResponse.redirect(maintenanceUrl);
+          const maintenanceUrl = new URL("/maintenance", url);
+          if (ws.maintenanceMessage) {
+            maintenanceUrl.searchParams.set("message", ws.maintenanceMessage);
           }
+          return NextResponse.redirect(maintenanceUrl);
         }
       }
     } catch (err) {
@@ -143,8 +140,7 @@ export async function proxy(request) {
     !pathname.startsWith("/api/") &&
     !pathname.startsWith("/_next") &&
     !pathname.startsWith("/maintenance") &&
-    !isAdminPath &&
-    process.env.NODE_ENV !== "development"
+    !isAdminPath
   ) {
     try {
       const redirectRes = await fetch(
