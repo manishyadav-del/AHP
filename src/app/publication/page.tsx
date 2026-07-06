@@ -18,23 +18,47 @@ type Magazine = {
   magazine_timestamp: string;
   magazine_slug: string; // ✅ Add this
 };
+const getMagazineList = (data: unknown): Magazine[] => {
+  if (Array.isArray(data)) {
+    return data as Magazine[];
+  }
 
+  if (data && typeof data === 'object') {
+    const maybeWrapped = data as { magazines?: unknown; data?: unknown };
+    if (Array.isArray(maybeWrapped.magazines)) {
+      return maybeWrapped.magazines as Magazine[];
+    }
+    if (Array.isArray(maybeWrapped.data)) {
+      return maybeWrapped.data as Magazine[];
+    }
+  }
+
+  return [];
+};
 
 export default function PublicationsPage() {
   const [visibleCount, setVisibleCount] = useState(6);
   const [magazines, setMagazines] = useState<Magazine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchMagazines = async () => {
       setIsLoading(true);
+      setError(null);
 
       try {
         const res = await fetch('/api/magazine');
-        const data = await res.json();
-        setMagazines(data);
+        if (!res.ok) {
+          throw new Error('Failed to fetch magazines.');
+        }
+
+        const data: unknown = await res.json();
+        setMagazines(getMagazineList(data));
       } catch (err) {
         console.error('Failed to fetch magazines:', err);
+        setMagazines([]);
+        setError('Failed to load publications. Please try again later.');
       } finally {
         setIsLoading(false);
       }
@@ -62,13 +86,17 @@ export default function PublicationsPage() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <div className="text-center text-red-600">{error}</div>
+      ) : magazines.length === 0 ? (
+        <div className="text-center text-gray-500">No publications available.</div>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-12">
-            {magazines.slice(0, visibleCount).map((mag) => {
+            {magazines.slice(0, visibleCount).map((mag, index) => {
 
               return (
-                <div key={mag.idMagazines} className="text-center">
+                <div key={mag.idMagazines || mag.magazine_id || mag.magazine_slug || index} className="text-center">
                   <h2 className="text-2xl mb-4 font-bold">
                     {new Date(mag.magazine_date).toLocaleDateString('en-US', {
                       month: 'long',
