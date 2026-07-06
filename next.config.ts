@@ -77,7 +77,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' http://localhost:3000 http://localhost:3001 http://127.0.0.1:3000 http://127.0.0.1:3001 http://192.168.29.134:3000 https://tasting-panther-detonator.ngrok-free.dev",
+            value: "frame-ancestors 'self' http://localhost:3000 http://localhost:3001 http://127.0.0.1:3000 http://127.0.0.1:3001 http://192.168.29.134:3000 http://67.217.244.165 http://67.217.244.165:3001 https://67.217.244.165 https://tasting-panther-detonator.ngrok-free.dev",
           },
           {
             key: 'X-Frame-Options',

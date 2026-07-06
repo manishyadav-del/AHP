@@ -33,6 +33,20 @@ const STATIC_EXTENSIONS = [
   ".xml",
 ];
 
+
+const EXPLICIT_CORS_ORIGINS = new Set([
+  "http://67.217.244.165",
+  "http://67.217.244.165:3001",
+  "https://67.217.244.165",
+]);
+
+function getCorsOrigin(origin) {
+  if (origin === "*" || EXPLICIT_CORS_ORIGINS.has(origin)) {
+    return origin;
+  }
+
+  return origin;
+}
 function shouldSkipMaintenanceCheck(pathname) {
   if (SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return true;
@@ -45,7 +59,7 @@ function shouldSkipMaintenanceCheck(pathname) {
 }
 
 export async function proxy(request) {
-  const origin = request.headers.get("origin") || "*";
+  const origin = getCorsOrigin(request.headers.get("origin") || "*");
   const url = new URL(request.url);
   const pathname = url.pathname;
 
