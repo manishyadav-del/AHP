@@ -34,19 +34,46 @@ const STATIC_EXTENSIONS = [
 ];
 
 
-const EXPLICIT_CORS_ORIGINS = new Set([
+const DEFAULT_CORS_ORIGINS = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:3001",
+  "http://192.168.29.134:3000",
   "http://67.217.244.165",
   "http://67.217.244.165:3001",
   "https://67.217.244.165",
-]);
+  "https://tasting-panther-detonator.ngrok-free.dev",
+];
+
+const ENV_CORS_ORIGINS = [
+  process.env.NEXTAUTH_URL,
+  process.env.NEXT_PUBLIC_GLOBAL_BACKEND_URL,
+  process.env.GLOBAL_BACKEND_API_URL,
+]
+  .map((value) => {
+    if (!value) return null;
+    try {
+      return new URL(value).origin;
+    } catch {
+      return null;
+    }
+  })
+  .filter(Boolean);
+
+const CORS_ALLOWED_ORIGINS = new Set([...DEFAULT_CORS_ORIGINS, ...ENV_CORS_ORIGINS]);
 
 function getCorsOrigin(origin) {
-  if (origin === "*" || EXPLICIT_CORS_ORIGINS.has(origin)) {
-    return origin;
-  }
+  if (!origin) return "*";
 
-  return origin;
+  try {
+    const normalizedOrigin = new URL(origin).origin;
+    return CORS_ALLOWED_ORIGINS.has(normalizedOrigin) ? normalizedOrigin : null;
+  } catch {
+    return null;
+  }
 }
+
 function shouldSkipMaintenanceCheck(pathname) {
   if (SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return true;
@@ -59,7 +86,7 @@ function shouldSkipMaintenanceCheck(pathname) {
 }
 
 export async function proxy(request) {
-  const origin = getCorsOrigin(request.headers.get("origin") || "*");
+  const origin = getCorsOrigin(request.headers.get("origin"));
   const url = new URL(request.url);
   const pathname = url.pathname;
 
@@ -72,7 +99,7 @@ export async function proxy(request) {
   if (pathname.startsWith("/api/")) {
     if (request.method === "OPTIONS") {
       const preflightHeaders = {
-        "Access-Control-Allow-Origin": origin,
+        ...(origin ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {}),
         "Access-Control-Allow-Credentials": "true",
         "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
         "Access-Control-Allow-Headers":
@@ -85,7 +112,10 @@ export async function proxy(request) {
       });
     }
 
-    response.headers.set("Access-Control-Allow-Origin", origin);
+    if (origin) {
+      response.headers.set("Access-Control-Allow-Origin", origin);
+      response.headers.set("Vary", "Origin");
+    }
     response.headers.set("Access-Control-Allow-Credentials", "true");
     response.headers.set(
       "Access-Control-Allow-Methods",
