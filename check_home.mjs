@@ -1,6 +1,6 @@
 async function check() {
   try {
-    const res = await fetch('http://localhost:3001/');
+    const res = await fetch('http://67.217.244.165/');
     const html = await res.text();
     console.log('HTML Length:', html.length);
     console.log('Contains HOME:', html.includes('HOME'));

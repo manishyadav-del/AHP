@@ -1,6 +1,6 @@
 async function test() {
   try {
-    const res = await fetch('http://localhost:3001/api/contact', {
+    const res = await fetch('http://67.217.244.165/api/contact', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

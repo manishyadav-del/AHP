@@ -15,4 +15,6 @@ until npm run db:push; do
   sleep 2
 done
 
+npm run db:seed
+
 exec npm start
