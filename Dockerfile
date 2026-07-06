@@ -7,6 +7,7 @@ WORKDIR /app
 # Copy package files and install dependencies
 COPY package*.json ./
 COPY prisma ./prisma
+COPY src/sdk ./src/sdk
 RUN npm ci
 
 # Copy rest of the project
