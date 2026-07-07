@@ -13,6 +13,35 @@ export async function GET(req: Request) {
 
     const results: string[] = [];
 
+    // Ensure table exists
+    try {
+      await pool.execute(`
+        CREATE TABLE IF NOT EXISTS magazines (
+          idMagazines INT AUTO_INCREMENT PRIMARY KEY,
+          magazine_id VARCHAR(255) NOT NULL,
+          magazine_title VARCHAR(255) NOT NULL,
+          magazine_slug VARCHAR(255) NULL,
+          magazine_description TEXT NULL,
+          magazine_tags TEXT NULL,
+          magazine_cover_image TEXT NULL,
+          magazine_link TEXT NULL,
+          MagCloudLink TEXT NULL,
+          magazine_date DATETIME NOT NULL,
+          magazine_category VARCHAR(255) NULL,
+          status VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED',
+          seo_title TEXT NULL,
+          seo_description TEXT NULL,
+          canonical_url TEXT NULL,
+          og_image TEXT NULL,
+          pdf_url TEXT NULL,
+          featured_articles TEXT NULL
+        )
+      `);
+      results.push("Ensured magazines table exists");
+    } catch (tableErr: any) {
+      results.push(`Error ensuring magazines table exists: ${tableErr.message}`);
+    }
+
     // List of columns to add if they don't exist
     const alterations = [
       { col: 'status', def: "VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED'" },

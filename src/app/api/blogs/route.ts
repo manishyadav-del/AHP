@@ -4,6 +4,18 @@ import prisma from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+// ─── In-memory cache (60-second TTL) ─────────────────────────────────────────
+const cache = new Map<string, { data: any; ts: number }>();
+const CACHE_TTL = 60_000; // 60 seconds
+
+function getCached(key: string) {
+  const entry = cache.get(key);
+  if (entry && Date.now() - entry.ts < CACHE_TTL) return entry.data;
+  return null;
+}
+function setCache(key: string, data: any) {
+  cache.set(key, { data, ts: Date.now() });
+}
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -82,6 +94,10 @@ export async function GET(request: Request) {
   const category = searchParams.get('category');
   const siteId = process.env.NEXT_PUBLIC_SITE_ID || 'cmr4ov7l60002uqkwt9s29udq';
 
+  const cacheKey = `list:${siteId}:${title ?? ''}:${category ?? ''}`;
+  const hit = getCached(cacheKey);
+  if (hit) return NextResponse.json(hit);
+
   try {
     const posts = await prisma.post.findMany({
       where: {
@@ -100,7 +116,7 @@ export async function GET(request: Request) {
     });
 
     // Map to legacy structure expected by public page fallbacks
-    const mapped = posts.map(post => {
+    const mapped = posts.map((post: any) => {
       const primaryCategory = post.categories[0];
       return {
         blog_id: post.id,
@@ -118,6 +134,7 @@ export async function GET(request: Request) {
       };
     });
 
+    setCache(cacheKey, mapped);
     return NextResponse.json(mapped);
   } catch (error) {
     console.error('Error fetching blogs:', error);

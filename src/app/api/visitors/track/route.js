@@ -18,7 +18,7 @@ export async function POST(req) {
     const { projectId, sessionId, page, device, browser, source, country } = body;
 
     const siteId = process.env.NEXT_PUBLIC_SITE_ID || "ahealthplace";
-    const visitorId = sessionId;
+    const visitorId = sessionId || ("anon_" + Math.random().toString(36).substring(2, 15));
     const pageViewed = page || "/";
     const location = country || "Unknown";
     const deviceInfo = `${device || "Unknown"} (${browser || "Unknown"})`;

@@ -60,30 +60,87 @@ const customComponents = {
 };
 
 // Reusable component for the social media icons
-const SocialIcons = () => (
-  <div className="flex space-x-3">
-    <a href="https://www.facebook.com/ahealthplace/" aria-label="Facebook" className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white hover:bg-blue-700 transition-colors transform hover:scale-110 shadow-md">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+const SocialIcons = ({ settings }: { settings: any }) => {
+  const contactSocials = settings?.contactDetails?.socials 
+    ? Object.entries(settings.contactDetails.socials)
+        .filter(([_, url]) => !!url)
+        .map(([platform, url]) => ({ platform, url: url as string }))
+    : [];
+  const contactCustomSocials = settings?.contactDetails?.customSocials 
+    ? settings.contactDetails.customSocials.map((cs: any) => ({ platform: cs.platform, url: cs.url }))
+    : [];
+  
+  const socialsToDisplay = (contactSocials.length > 0 || contactCustomSocials.length > 0)
+    ? [...contactSocials, ...contactCustomSocials]
+    : [
+        { platform: 'facebook', url: 'https://www.facebook.com/ahealthplace/' },
+        { platform: 'instagram', url: 'https://www.instagram.com/ahealthplace/' },
+        { platform: 'linkedin', url: 'https://www.linkedin.com/company/a-health-place/' },
+        { platform: 'youtube', url: 'https://www.youtube.com/@ahealthplace/shorts' }
+      ];
+
+  const getSocialIcon = (platform: string) => {
+    const p = platform.toLowerCase();
+    if (p === 'facebook') return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2C6.477 2 2 6.477 2 12c0 5.109 3.73 9.351 8.583 9.941V14.18H7.31v-2.18h3.273V9.73c0-3.238 1.977-5.006 4.87-5.006 1.385 0 2.57.103 2.91.148v3.352h-1.99c-1.57 0-1.876.748-1.876 1.84v2.446h3.754l-.6 3.12h-3.154V21.941c4.853-.59 8.583-4.832 8.583-9.941 0-5.523-4.477-10-10-10z" />
       </svg>
-    </a>
-    <a href="https://www.instagram.com/ahealthplace/" aria-label="Instagram" className="w-10 h-10 rounded-full bg-pink-500 flex items-center justify-center text-white hover:bg-pink-600 transition-colors transform hover:scale-110 shadow-md">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    );
+    if (p === 'instagram') return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2.163c3.204 0 3.585.016 4.85.07c3.251.148 4.793 1.69 4.939 4.94.054 1.264.07 1.646.07 4.85s-.016 3.585-.07 4.85c-.148 3.251-1.69 4.793-4.94 4.939-1.265.054-1.646.07-4.85.07s-3.585-.016-4.85-.07c-3.251-.148-4.793-1.69-4.939-4.94-.054-1.265-.07-1.646-.07-4.85s.016-3.585.07-4.85c.148-3.251 1.69-4.793 4.94-4.939 1.265-.054 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.201-6.78 2.623-6.981 6.981-.058 1.28-.072 1.688-.072 4.947s.014 3.667.072 4.947c.201 4.358 2.623 6.78 6.981 6.981 1.28.058 1.688.072 4.947.072s3.667-.014 4.947-.072c4.358-.201 6.78-2.623 6.981-6.981.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.201-4.358-2.623-6.78-6.981-6.981-1.28-.058-1.688-.072-4.947-.072zm0 5.867a6.133 6.133 0 100 12.267 6.133 6.133 0 000-12.267zm0 10.133a4 4 0 110-8 4 4 0 010 8zm6.54-10.92a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z" />
       </svg>
-    </a>
-    <a href="https://www.linkedin.com/company/a-health-place" aria-label="LinkedIn" className="w-10 h-10 rounded-full bg-blue-800 flex items-center justify-center text-white hover:bg-blue-900 transition-colors transform hover:scale-110 shadow-md">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    );
+    if (p === 'linkedin') return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.769s.784-1.769 1.75-1.769c.966 0 1.75.79 1.75 1.769s-.783 1.769-1.75 1.769zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
       </svg>
-    </a>
-    <a href="https://www.youtube.com/@ahealthplace/shorts" aria-label="YouTube" className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white hover:bg-red-700 transition-colors transform hover:scale-110 shadow-md">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+    );
+    if (p === 'youtube') return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M19.615 3.184c-1.121-.081-2.19-.153-3.21-.194-1.229-.053-2.483-.081-3.775-.081s-2.546.028-3.775.081c-1.02.041-2.089.113-3.21.194-2.553.183-4.52 1.942-4.664 4.495-.08 1.439-.125 2.946-.125 4.498s.045 3.059.125 4.498c.144 2.553 2.111 4.312 4.664 4.495 1.121.081 2.19.153 3.21.194 1.229.053 2.483.081 3.775.081s2.546-.028 3.775-.081c1.02-.041 2.089-.113 3.21-.194 2.553-.183 4.52-1.942 4.664-4.495.08-1.439.125-2.946.125-4.498s-.045-3.059-.125-4.498c-.144-2.553-2.111-4.312-4.664-4.495zM9 16.32v-8.64l6.236 4.32-6.236 4.32z" />
       </svg>
-    </a>
-  </div>
-);
+    );
+    if (p === 'twitter' || p === 'x') return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    );
+    return (
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+      </svg>
+    );
+  };
+
+  const getBgColor = (platform: string) => {
+    const p = platform.toLowerCase();
+    if (p === 'facebook') return 'bg-blue-600 hover:bg-blue-700';
+    if (p === 'instagram') return 'bg-pink-500 hover:bg-pink-600';
+    if (p === 'linkedin') return 'bg-blue-800 hover:bg-blue-900';
+    if (p === 'youtube') return 'bg-red-600 hover:bg-red-700';
+    if (p === 'twitter' || p === 'x') return 'bg-slate-900 hover:bg-slate-800';
+    if (p === 'tiktok') return 'bg-black hover:bg-slate-900';
+    return 'bg-teal-500 hover:bg-teal-600';
+  };
+
+  return (
+    <div className="flex flex-wrap gap-3">
+      {socialsToDisplay.map((s, idx) => (
+        <a
+          key={idx}
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={s.platform}
+          className={`w-10 h-10 rounded-full flex items-center justify-center text-white transition-all transform hover:scale-110 shadow-md ${getBgColor(s.platform)}`}
+        >
+          {getSocialIcon(s.platform)}
+        </a>
+      ))}
+    </div>
+  );
+};
 
 const ContactUsPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -251,8 +308,8 @@ const ContactUsPage: React.FC = () => {
                 {/* Interactive Contact Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
                   {(() => {
-                    const emailContact = settings?.contacts?.find((c: any) => c.type?.toLowerCase() === 'email' || c.label?.toLowerCase() === 'email')?.value || 'info@ahealthplace.com';
-                    const phoneContact = settings?.contacts?.find((c: any) => c.type?.toLowerCase() === 'phone' || c.label?.toLowerCase() === 'phone')?.value || '+1-786-371-2232';
+                    const emailContact = settings?.contactDetails?.emails?.[0]?.address || settings?.contacts?.find((c: any) => c.type?.toLowerCase() === 'email' || c.label?.toLowerCase() === 'email')?.value || 'info@ahealthplace.com';
+                    const phoneContact = settings?.contactDetails?.phones?.[0]?.number || settings?.contacts?.find((c: any) => c.type?.toLowerCase() === 'phone' || c.label?.toLowerCase() === 'phone')?.value || '+1-786-371-2232';
 
                     return (
                       <>
@@ -343,6 +400,103 @@ const ContactUsPage: React.FC = () => {
                   </div>
                 </form>
 
+                {/* Physical Address & Business Hours */}
+                {((settings?.contactDetails?.addresses && settings.contactDetails.addresses.some((a: any) => a.line1)) || 
+                  (settings?.contactDetails?.businessHours && settings.contactDetails.businessHours.length > 0)) && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 pt-8 border-t border-slate-100">
+                    {/* Office Locations */}
+                    {settings.contactDetails.addresses && settings.contactDetails.addresses.some((a: any) => a.line1) && (
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          Our Locations
+                        </h3>
+                        <div className="space-y-4">
+                          {settings.contactDetails.addresses.filter((a: any) => a.line1).map((addr: any, idx: number) => (
+                            <div key={idx} className="p-5 rounded-2xl bg-slate-50 border border-slate-100 hover:border-teal-200 transition-all flex gap-4">
+                              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                              </div>
+                              <div>
+                                {addr.label && <span className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{addr.label}</span>}
+                                <p className="font-semibold text-slate-800 text-sm">{addr.line1}</p>
+                                {addr.line2 && <p className="text-slate-600 text-sm">{addr.line2}</p>}
+                                <p className="text-slate-500 text-sm">
+                                  {[addr.city, addr.state, addr.postalCode].filter(Boolean).join(', ')}
+                                </p>
+                                {addr.country && <p className="text-slate-400 text-xs mt-0.5">{addr.country}</p>}
+                                {settings?.contactDetails?.maps?.directionsUrl && (
+                                  <a 
+                                    href={settings.contactDetails.maps.directionsUrl} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="inline-flex items-center gap-1 text-xs text-teal-600 hover:text-teal-700 font-bold mt-2.5 transition-colors"
+                                  >
+                                    Get Directions <span>→</span>
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Business Hours */}
+                    {settings.contactDetails.businessHours && settings.contactDetails.businessHours.length > 0 && (
+                      <div className="space-y-4">
+                        <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          Business Hours
+                        </h3>
+                        <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 divide-y divide-slate-200/60 shadow-xs">
+                          {settings.contactDetails.businessHours.map((bh: any, idx: number) => (
+                            <div key={idx} className="flex justify-between py-2.5 text-xs font-semibold text-slate-700 first:pt-0 last:pb-0">
+                              <span className="text-slate-500">{bh.day}</span>
+                              <span>
+                                {bh.closed ? (
+                                  <span className="text-red-500 bg-red-50/80 px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-wide">Closed</span>
+                                ) : (
+                                  <span className="text-slate-800">{bh.open} - {bh.close}</span>
+                                )}
+                              </span>
+                            </div>
+                          ))}
+                          {settings.contactDetails.timezone && (
+                            <div className="pt-3 flex items-center justify-end gap-1 text-slate-400 text-[10px] font-semibold">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Timezone: {settings.contactDetails.timezone}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Google Maps embed */}
+                {settings?.contactDetails?.maps?.embedUrl && (
+                  <div className="mt-10 rounded-3xl overflow-hidden border border-slate-100 shadow-xl shadow-slate-100/40 h-80 w-full relative group">
+                    <iframe
+                      src={settings.contactDetails.maps.embedUrl}
+                      className="w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-500"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                )}
+
                 <div className="mt-12 pt-8 border-t border-slate-100 text-xs text-slate-400 text-center">
                   <p>
                     Published By : DO IT FOR ME LLC : 30 N Gould St, #24999, Sheridan, WY 82801
@@ -380,7 +534,7 @@ const ContactUsPage: React.FC = () => {
                 <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-xl shadow-slate-100/40">
                   <h2 className="text-xl font-bold text-slate-900 mb-2">Follow Our Channels</h2>
                   <p className="text-slate-500 text-sm mb-6">Stay up to date with the latest wellness articles and announcements.</p>
-                  <SocialIcons />
+                  <SocialIcons settings={settings} />
                 </div>
 
                 {/* Recent Posts Card */}

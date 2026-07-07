@@ -125,6 +125,48 @@ export default function Topbar({ siteId, sites = [], onMenuClick }) {
     }
   };
 
+  const handleNotificationClick = async (alert) => {
+    setNotificationsOpen(false);
+
+    if (!alert.isRead && siteId) {
+      try {
+        await fetch(`/api/admin/notifications/read?id=${alert.id}`, {
+          method: "PUT",
+          headers: {
+            "x-site-id": siteId,
+          },
+        });
+        setAlerts((prev) =>
+          prev.map((a) => (a.id === alert.id ? { ...a, isRead: true } : a))
+        );
+        setUnreadCount((prev) => Math.max(0, prev - 1));
+      } catch (e) {
+        console.error("Failed to mark notification as read:", e);
+      }
+    }
+
+    let targetPath = "/admin/dashboard";
+    switch (alert.type) {
+      case "NEW_LEAD":
+        targetPath = "/crm/leads";
+        break;
+      case "NEW_SUBSCRIBER":
+        targetPath = "/crm/subscribers";
+        break;
+      case "BLOG_ALERT":
+        targetPath = "/admin/blogs";
+        break;
+      case "FAILED_FORM":
+        targetPath = "/admin/settings";
+        break;
+      default:
+        targetPath = "/crm";
+        break;
+    }
+
+    router.push(targetPath);
+  };
+
   const getAlertIcon = (type) => {
     switch (type) {
       case "NEW_LEAD":
@@ -343,10 +385,11 @@ export default function Topbar({ siteId, sites = [], onMenuClick }) {
                     {alerts.map((alert) => (
                       <div
                         key={alert.id}
-                        className={`p-3 transition-colors ${
+                        onClick={() => handleNotificationClick(alert)}
+                        className={`p-3 transition-colors cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 ${
                           alert.isRead
                             ? "bg-white dark:bg-slate-800"
-                            : "bg-blue-50/30 hover:bg-blue-50/50 dark:bg-blue-900/10 dark:hover:bg-blue-900/20"
+                            : "bg-blue-50/30 dark:bg-blue-900/10"
                         }`}
                       >
                         <div className="flex gap-2.5 items-start">
@@ -382,7 +425,7 @@ export default function Topbar({ siteId, sites = [], onMenuClick }) {
 
                   {/* Popover Footer */}
                   <Link
-                    href="/notifications"
+                    href="/admin/notifications"
                     onClick={() => setNotificationsOpen(false)}
                     className="block text-center border-t border-gray-100 dark:border-slate-700 py-2.5 bg-gray-50/50 dark:bg-slate-900/50 hover:bg-gray-50 dark:hover:bg-slate-700 font-semibold text-[10px] text-gray-600 dark:text-slate-300 transition"
                   >

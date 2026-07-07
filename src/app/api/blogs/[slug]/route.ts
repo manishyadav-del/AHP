@@ -3,11 +3,24 @@ import prisma from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+// ─── In-memory cache (60-second TTL) ─────────────────────────────────────────
+const slugCache = new Map<string, { data: any; ts: number }>();
+const CACHE_TTL = 60_000;
+function getCached(key: string) {
+  const entry = slugCache.get(key);
+  if (entry && Date.now() - entry.ts < CACHE_TTL) return entry.data;
+  return null;
+}
+function setCache(key: string, data: any) { slugCache.set(key, { data, ts: Date.now() }); }
+
 export async function GET(
   request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
+
+  const hit = getCached(slug);
+  if (hit) return NextResponse.json(hit);
 
   try {
     console.log(`Fetching blog with slug: ${slug}`);
@@ -47,6 +60,7 @@ export async function GET(
       status: '1',
     };
 
+    setCache(slug, mapped);
     return NextResponse.json(mapped);
   } catch (error) {
     console.error('Error fetching blog:', error);

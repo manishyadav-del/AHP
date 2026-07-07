@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Facebook, Instagram, Linkedin, Youtube, Twitter, Github } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Youtube, Twitter, Github, Globe, Link2 } from 'lucide-react';
 import { useGlobalSettings, useNavigation, useGlobalBackend } from '@global/global-backend-next';
 import { getImageUrl } from '@/utils/imageHelper';
 
@@ -18,14 +18,24 @@ const Footer: React.FC = () => {
   // Fetch footer navigation from backend
   const { items: footerNavItems } = useNavigation(sdk, 'footer');
 
-  const displaySocialLinks = footerSettings?.socialLinks && footerSettings.socialLinks.length > 0
-    ? footerSettings.socialLinks
-    : [
-        { platform: 'facebook', url: 'https://www.facebook.com/ahealthplace' },
-        { platform: 'linkedin', url: 'https://www.linkedin.com/company/a-health-place/' },
-        { platform: 'instagram', url: 'https://www.instagram.com/ahealthplace/' },
-        { platform: 'youtube', url: 'https://www.youtube.com/@ahealthplace' }
-      ];
+  const contactSocials = settings?.contactDetails?.socials 
+    ? Object.entries(settings.contactDetails.socials)
+        .filter(([_, url]) => !!url)
+        .map(([platform, url]) => ({ platform, url: url as string }))
+    : [];
+  const contactCustomSocials = settings?.contactDetails?.customSocials 
+    ? settings.contactDetails.customSocials.map((cs: any) => ({ platform: cs.platform, url: cs.url }))
+    : [];
+  const displaySocialLinks = (contactSocials.length > 0 || contactCustomSocials.length > 0)
+    ? [...contactSocials, ...contactCustomSocials]
+    : footerSettings?.socialLinks && footerSettings.socialLinks.length > 0
+      ? footerSettings.socialLinks
+      : [
+          { platform: 'facebook', url: 'https://www.facebook.com/ahealthplace' },
+          { platform: 'linkedin', url: 'https://www.linkedin.com/company/a-health-place/' },
+          { platform: 'instagram', url: 'https://www.instagram.com/ahealthplace/' },
+          { platform: 'youtube', url: 'https://www.youtube.com/@ahealthplace' }
+        ];
 
   const getSocialIcon = (platform: string) => {
     const p = platform.toLowerCase();
@@ -35,7 +45,8 @@ const Footer: React.FC = () => {
     if (p === 'youtube') return <Youtube size={20} className="text-white group-hover:text-white transition duration-300" />;
     if (p === 'twitter' || p === 'x') return <Twitter size={20} className="text-white group-hover:text-white transition duration-300" />;
     if (p === 'github') return <Github size={20} className="text-white group-hover:text-white transition duration-300" />;
-    return null;
+    if (p === 'website' || p === 'globe') return <Globe size={20} className="text-white group-hover:text-white transition duration-300" />;
+    return <Link2 size={20} className="text-white group-hover:text-white transition duration-300" />;
   };
 
   const getFooterLinkHref = (link: { href?: string; url?: string; path?: string } | null | undefined) => {
@@ -149,17 +160,31 @@ const Footer: React.FC = () => {
 
           {/* Newsletter / Contact column */}
           <div className="col-span-1 md:col-span-3">
-            <ul className="flex flex-col gap-2 text-gray-400">
-              <h3 className="text-base font-bold text-white uppercase tracking-wide mb-2">
-                {footerSettings?.contactTitle || "Contact"}
-              </h3>
-              <li className="mt-1 mb-2">
-                <p className="text-sm">Send us an email:</p>
-                <a href={`mailto:${footerSettings?.contactEmail || "ahealthplace@gmail.com"}`} className="text-sm text-slate-400 hover:text-teal-400 transition">
-                  <span>{footerSettings?.contactEmail || "ahealthplace@gmail.com"}</span>
-                </a>
-              </li>
-            </ul>
+            {(() => {
+              const contactEmail = settings?.contactDetails?.emails?.[0]?.address || footerSettings?.contactEmail || "ahealthplace@gmail.com";
+              const contactPhone = settings?.contactDetails?.phones?.[0]?.number;
+              return (
+                <ul className="flex flex-col gap-2 text-gray-400">
+                  <h3 className="text-base font-bold text-white uppercase tracking-wide mb-2">
+                    {footerSettings?.contactTitle || "Contact"}
+                  </h3>
+                  <li className="mt-1 mb-2">
+                    <p className="text-sm">Send us an email:</p>
+                    <a href={`mailto:${contactEmail}`} className="text-sm text-slate-400 hover:text-teal-400 transition">
+                      <span>{contactEmail}</span>
+                    </a>
+                  </li>
+                  {contactPhone && (
+                    <li className="mt-1 mb-2">
+                      <p className="text-sm">Call us:</p>
+                      <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} className="text-sm text-slate-400 hover:text-teal-400 transition">
+                        <span>{contactPhone}</span>
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              );
+            })()}
 
             {(footerSettings?.showNewsletter ?? true) && (
               <form onSubmit={handleSubscribe} className="w-full mt-4">

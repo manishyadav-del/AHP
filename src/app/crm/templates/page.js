@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Plus, Trash2, Edit2, Code, CheckSquare, Square, AlertTriangle } from "lucide-react";
 
 export default function TemplatesPage() {
@@ -16,19 +16,21 @@ export default function TemplatesPage() {
   const [selected, setSelected] = useState(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
+  const hasFetched = React.useRef(false);
+
   useEffect(() => {
+    if (hasFetched.current) return;
+    hasFetched.current = true;
     const id = localStorage.getItem("x-site-id") || process.env.NEXT_PUBLIC_SITE_ID || "";
     setSiteId(id);
+    fetchTemplates(id);
   }, []);
 
-  useEffect(() => {
-    if (siteId) fetchTemplates();
-  }, [siteId]);
-
-  const fetchTemplates = async () => {
+  const fetchTemplates = async (sid) => {
+    const id = sid || siteId;
     setLoading(true);
     try {
-      const res = await fetch("/api/crm/templates", { headers: { "x-site-id": siteId } });
+      const res = await fetch("/api/crm/templates", { headers: { "x-site-id": id } });
       const data = await res.json();
       if (data.success) {
         setTemplates(data.data?.templates || []);

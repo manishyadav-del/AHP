@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { UsersRound, Trash2, Plus, Users, CheckSquare, Square, AlertTriangle, UserPlus, X, Check } from "lucide-react";
 
 export default function ListsPage() {
@@ -27,24 +27,24 @@ export default function ListsPage() {
   const [quickSub, setQuickSub] = useState({ name: "", email: "" });
   const [quickSubError, setQuickSubError] = useState(null);
 
+  const hasFetched = React.useRef(false);
+
   useEffect(() => {
+    if (hasFetched.current) return;
+    hasFetched.current = true;
     const id = localStorage.getItem("x-site-id") || process.env.NEXT_PUBLIC_SITE_ID || "";
     setSiteId(id);
+    fetchLists(id);
+    fetchAllSubscribers(id);
   }, []);
 
-  useEffect(() => {
-    if (siteId) {
-      fetchLists();
-      fetchAllSubscribers();
-    }
-  }, [siteId]);
-
-  const fetchLists = async () => {
+  const fetchLists = async (sid) => {
+    const id = sid || siteId;
     setLoading(true);
     try {
       const [resLists, resSubs] = await Promise.all([
-        fetch("/api/crm/lists", { headers: { "x-site-id": siteId } }),
-        fetch("/api/crm/subscribers?take=1", { headers: { "x-site-id": siteId } })
+        fetch("/api/crm/lists", { headers: { "x-site-id": id } }),
+        fetch("/api/crm/subscribers?take=1", { headers: { "x-site-id": id } })
       ]);
 
       if (resLists.ok && resSubs.ok) {
@@ -65,10 +65,11 @@ export default function ListsPage() {
     setLoading(false);
   };
 
-  const fetchAllSubscribers = async () => {
+  const fetchAllSubscribers = async (sid) => {
+    const id = sid || siteId;
     try {
       const res = await fetch("/api/crm/subscribers?take=500", {
-        headers: { "x-site-id": siteId }
+        headers: { "x-site-id": id }
       });
       if (res.ok) {
         const data = await res.json().catch(() => ({}));

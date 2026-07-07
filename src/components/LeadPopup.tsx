@@ -65,11 +65,11 @@ export default function LeadPopup() {
         }
       };
 
-      if (popup.triggerOn === 'page-load' || popup.triggerOn === 'time-delay') {
+      if (popup.triggerOn === 'page-load' || popup.triggerOn === 'time-delay' || popup.triggerOn === 'delay') {
         const delay = parseFloat(popup.triggerValue || '0') * 1000;
         const timer = setTimeout(triggerPopup, delay);
         timers.push(timer);
-      } else if (popup.triggerOn === 'scroll-depth') {
+      } else if (popup.triggerOn === 'scroll-depth' || popup.triggerOn === 'scroll') {
         const threshold = parseFloat(popup.triggerValue || '30') / 100;
         const handleScroll = () => {
           const scrollTop = window.scrollY;
@@ -81,6 +81,15 @@ export default function LeadPopup() {
         };
         window.addEventListener('scroll', handleScroll);
         scrollListeners.push(() => window.removeEventListener('scroll', handleScroll));
+      } else if (popup.triggerOn === 'exit-intent') {
+        const handleMouseLeave = (e: MouseEvent) => {
+          if (e.clientY < 50) {
+            triggerPopup();
+            document.removeEventListener('mouseleave', handleMouseLeave);
+          }
+        };
+        document.addEventListener('mouseleave', handleMouseLeave);
+        scrollListeners.push(() => document.removeEventListener('mouseleave', handleMouseLeave));
       }
     });
 

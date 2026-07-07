@@ -147,7 +147,7 @@ export class PageService extends BaseService {
 
     if (data.slug) {
       const cleanSlug = this.slugify(data.slug);
-      if (RESERVED_SLUGS.includes(cleanSlug.toLowerCase())) {
+      if (RESERVED_SLUGS.includes(cleanSlug.toLowerCase()) && !current.isHardcoded) {
         throw new ValidationError(
           `The slug "${data.slug}" is reserved for system use.`,
         );

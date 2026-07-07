@@ -202,7 +202,7 @@ export function DynamicRenderer({ sections, components }: { sections?: any[]; co
   return (
     <>
       {sections.map((s: any, i: number) => {
-        const Comp = components?.[s.type];
+        const Comp = components?.[s.type] || components?.[String(s.type).toLowerCase()] || components?.[String(s.type).toUpperCase()];
         if (!Comp) {
           console.warn(`[DynamicRenderer] Unrecognized section type: ${s.type}`);
           return null;
@@ -447,15 +447,28 @@ export class GlobalBackendClient {
   private apiKey: string;
 
   constructor(opts?: any) {
-    this.apiUrl = opts?.apiUrl || '';
+    // In client browser, use relative paths to avoid host/CORS mismatch issues
+    this.apiUrl = typeof window !== 'undefined' ? '' : (opts?.apiUrl || '');
     this.apiKey = opts?.apiKey || '';
   }
 
   async fetch<T = any>(endpoint: string): Promise<T> {
-    const res = await globalThis.fetch(`${this.apiUrl}/api${endpoint}`, {
-      headers: { 'x-api-key': this.apiKey },
-    });
-    return res.json();
+    try {
+      const res = await globalThis.fetch(`${this.apiUrl}/api${endpoint}`, {
+        headers: { 'x-api-key': this.apiKey },
+      });
+      if (!res.ok) {
+        return {} as T;
+      }
+      const contentType = res.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        return await res.json();
+      }
+      return {} as T;
+    } catch (e) {
+      console.warn(`[GlobalBackendClient] fetch error for ${endpoint}:`, e);
+      return {} as T;
+    }
   }
 
   async getBlogs(opts?: any) {

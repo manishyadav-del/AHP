@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  reactStrictMode: false,
   // Treat JSDOM-heavy packages as server-only to avoid Edge bundling errors
   serverExternalPackages: ["isomorphic-dompurify", "jsdom", "prisma", "@prisma/client"],
   // No transpilePackages needed — TipTap and all other deps are bundler-compatible.

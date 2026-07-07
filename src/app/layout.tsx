@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import AuthProvider from "@/components/providers/SessionProvider";
 import ThemeProvider from "@/components/providers/ThemeProvider";
 import SessionTimeoutHandler from "@/components/utils/SessionTimeoutHandler";
+import ClipboardPolyfill from "@/components/utils/ClipboardPolyfill";
 import { Toaster } from "sonner";
 import "@/core/listeners";
 
@@ -18,6 +19,7 @@ import Header from "@/common/header";
 import CookieConsent from "@/components/CookieConsent";
 import VisitorTracker from "@/components/VisitorTracker";
 import LeadPopup from "@/components/LeadPopup";
+import WhatsAppWidget from "@/components/WhatsAppWidget";
 import { ReduxProvider } from "@/redux/provider";
 
 const geistSans = Geist({
@@ -75,6 +77,7 @@ export default async function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <AuthProvider>
               <SessionTimeoutHandler timeoutMinutes={30} />
+              <ClipboardPolyfill />
               {children}
               <Toaster richColors position="top-right" closeButton />
             </AuthProvider>
@@ -123,6 +126,8 @@ export default async function RootLayout({
             <CookieConsent />
             <VisitorTracker />
             <LeadPopup />
+            <WhatsAppWidget />
+            <ClipboardPolyfill />
           </ReduxProvider>
         </AuthProvider>
       </body>

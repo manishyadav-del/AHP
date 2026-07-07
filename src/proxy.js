@@ -44,8 +44,7 @@ const DEFAULT_CORS_ORIGINS = [
   "http://67.217.244.165:3001",
   "https://67.217.244.165",
   "https://tasting-panther-detonator.ngrok-free.dev",
-
-];
+]
 
 const ENV_CORS_ORIGINS = [
   process.env.NEXTAUTH_URL,

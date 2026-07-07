@@ -5,6 +5,7 @@ export class AnalyticsService {
 
   async recordPing(siteId, pingData) {
     const { visitorId, pageViewed, ipAddress, location, deviceInfo, trafficSource, duration } = pingData;
+    const finalVisitorId = visitorId || ("anon_" + Math.random().toString(36).substring(2, 15));
     const page = pageViewed.startsWith("/") ? pageViewed : `/${pageViewed}`;
     const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
 
@@ -23,7 +24,7 @@ export class AnalyticsService {
     const existingLog = await prisma.visitorLog.findFirst({
       where: {
         siteId,
-        visitorId,
+        visitorId: finalVisitorId,
         pageViewed: page,
         createdAt: { gte: twoMinutesAgo },
       },
@@ -48,7 +49,7 @@ export class AnalyticsService {
     const created = await prisma.visitorLog.create({
       data: {
         siteId,
-        visitorId,
+        visitorId: finalVisitorId,
         pageViewed: page,
         ipAddress,
         location: location || "Unknown",

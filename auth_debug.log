@@ -23,3 +23,8 @@
 [2026-07-07T03:02:21.266Z] [Auth] Skipping reCAPTCHA verification (no secret key configured).
 [2026-07-07T03:02:21.288Z] [Auth] Authenticating against authService for: admin@example.com
 [2026-07-07T03:02:21.935Z] [Auth] Authentication successful for: admin@example.com. User ID: cmr4mgq1h0001uqiky6v7g5gq
+[2026-07-07T09:47:08.536Z] [Auth] Attempt started. Email: admin@example.com
+[2026-07-07T09:47:08.596Z] [Auth] Request Host: localhost:3001
+[2026-07-07T09:47:08.597Z] [Auth] Skipping reCAPTCHA verification (no secret key configured).
+[2026-07-07T09:47:08.622Z] [Auth] Authenticating against authService for: admin@example.com
+[2026-07-07T09:47:09.698Z] [Auth] Authentication successful for: admin@example.com. User ID: cmr4mgq1h0001uqiky6v7g5gq

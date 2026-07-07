@@ -126,6 +126,25 @@ export class EmailService extends BaseService {
       };
     }
 
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`[EmailService] Mock transporter active for site: ${siteId}`);
+      return {
+        transporter: {
+          sendMail: async ({ from, to, subject, text, html }) => {
+            console.log(`\n=================== [MOCK EMAIL SENT] ===================`);
+            console.log(`From:    ${from || "mock-sender@localhost.local"}`);
+            console.log(`To:      ${to}`);
+            console.log(`Subject: ${subject}`);
+            console.log(`Content:\n${html || text}`);
+            console.log(`=========================================================\n`);
+            return { messageId: `mock_${Date.now()}` };
+          },
+        },
+        fromEmail: emailConfig.formEmail || "mock-sender@localhost.local",
+        config: emailConfig,
+      };
+    }
+
     throw new Error(
       `Email is not configured for site: ${siteId}. Configure SMTP or Resend in Email Settings.`,
     );

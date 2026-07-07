@@ -1,7 +1,10 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import React, { useState } from 'react';
 import { useParams, notFound } from 'next/navigation';
+import PublicationsShowcase from '@/components/PublicationsShowcase';
 import { usePageContent, useGlobalSettings, useGlobalBackend } from '@global/global-backend-next';
 import { DynamicRenderer, SchemaScript, AnalyticsScripts } from '@global/global-backend-next';
 
@@ -36,6 +39,78 @@ function FAQItem({ item }: { item: any }) {
         <div className="p-4 border-t border-gray-100 text-gray-600 text-sm leading-relaxed">
           {html(item.answer)}
         </div>
+      )}
+    </div>
+  );
+}
+
+/* ── FAQ Ask Question Form ── */
+function FAQAskForm() {
+  const [question, setQuestion] = useState('');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+
+    setStatus('submitting');
+    try {
+      const res = await fetch('/api/faq', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      });
+
+      if (res.ok) {
+        setStatus('success');
+        setQuestion('');
+        setTimeout(() => setStatus('idle'), 4000);
+      } else {
+        setStatus('error');
+      }
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  return (
+    <div className="mt-12 bg-white rounded-2xl border border-slate-100 p-6 md:p-8 shadow-xs max-w-2xl mx-auto space-y-4">
+      <div className="text-center space-y-1.5">
+        <h3 className="text-lg font-bold text-slate-800">Still have questions?</h3>
+        <p className="text-slate-500 text-xs md:text-sm">Ask your own question and our medical experts will answer it.</p>
+      </div>
+
+      {status === 'success' ? (
+        <div className="text-center py-4 bg-teal-50 border border-teal-100 rounded-xl text-teal-805 space-y-1 animate-in fade-in duration-200">
+          <p className="font-bold text-sm">🎉 Question Submitted Successfully!</p>
+          <p className="text-xs text-teal-605">Our team has been notified. We will answer your question shortly!</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="relative">
+            <textarea
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="Type your question here (e.g., What are the main benefits of daily walking?)..."
+              required
+              rows={3}
+              maxLength={500}
+              className="w-full border border-slate-200 rounded-xl p-3.5 pr-12 text-sm outline-none focus:border-teal-500 text-slate-800 resize-none transition-colors"
+            />
+          </div>
+          {status === 'error' && (
+            <p className="text-red-500 text-xs font-semibold text-center">
+              ⚠️ Failed to submit question. Please try again.
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={status === 'submitting' || !question.trim()}
+            className="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 disabled:from-slate-200 disabled:to-slate-350 disabled:cursor-not-allowed text-white font-extrabold py-3 rounded-xl text-sm transition-all duration-200 shadow-md shadow-teal-500/10 cursor-pointer"
+          >
+            {status === 'submitting' ? 'Submitting Question...' : 'Submit Question'}
+          </button>
+        </form>
       )}
     </div>
   );
@@ -103,22 +178,7 @@ const customComponents = {
           backgroundColor: settings.backgroundColor || undefined,
         }}
       >
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-gray-900 mb-4">{content.heading || 'Our Services'}</h2>
-            {content.subheading && <p className="text-gray-500 text-lg">{content.subheading}</p>}
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {(content.items || []).map((item: any, i: number) => (
-              <div key={i} className="bg-white p-8 rounded-xl border border-gray-100 shadow-sm text-center">
-                <div className="text-4xl mb-4">{item.icon || '⭐'}</div>
-                <h3 className="text-lg font-bold text-gray-800 mb-3">{item.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed mb-4">{html(item.description)}</p>
-                {item.link && <a href={item.link} className="text-indigo-600 font-bold text-sm hover:underline">Learn More →</a>}
-              </div>
-            ))}
-          </div>
-        </div>
+        <PublicationsShowcase heading={content.heading} subheading={content.subheading} />
       </div>
     );
   },
@@ -295,6 +355,8 @@ const customComponents = {
               <FAQItem key={i} item={item} />
             ))}
           </div>
+          {/* Ask a Question Form */}
+          <FAQAskForm />
         </div>
       </div>
     );
