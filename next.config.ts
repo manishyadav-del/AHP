@@ -4,7 +4,7 @@ import path from "path";
 const nextConfig: NextConfig = {
   // Treat JSDOM-heavy packages as server-only to avoid Edge bundling errors
   serverExternalPackages: ["isomorphic-dompurify", "jsdom", "prisma", "@prisma/client"],
-  transpilePackages: ['@blocknote/core', '@blocknote/react', '@blocknote/mantine'],
+  // No transpilePackages needed — TipTap and all other deps are bundler-compatible.
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -14,17 +14,12 @@ const nextConfig: NextConfig = {
 
   // ── Turbopack aliases (used when running `next dev --turbopack`) ──────────
   // Turbopack does NOT use the webpack() function below for aliases.
-  // We mirror the same aliases here so Turbopack resolves them correctly.
   turbopack: {
     resolveAlias: {
       '@global/global-backend-next': './src/lib/global-backend-next.tsx',
       '@global/backend-sdk': './src/lib/backend-sdk-shim.ts',
       '@yourcompany/global-backend-next': './src/lib/global-backend-next.tsx',
       '@yourcompany/backend-sdk': './src/lib/backend-sdk-shim.ts',
-      // Explicitly map styles path to folder to bypass the index.cjs alias below
-      '@mantine/core/styles': './node_modules/@mantine/core/styles',
-      '@mantine/core': './node_modules/@mantine/core/cjs/index.cjs',
-      '@mantine/hooks': './node_modules/@mantine/hooks/cjs/index.cjs',
     },
   },
 
@@ -37,9 +32,6 @@ const nextConfig: NextConfig = {
       '@global/backend-sdk': path.resolve('./src/lib/backend-sdk-shim.ts'),
       '@yourcompany/global-backend-next': path.resolve('./src/lib/global-backend-next.tsx'),
       '@yourcompany/backend-sdk': path.resolve('./src/lib/backend-sdk-shim.ts'),
-      // Trailing $ ensures Webpack only aliases the exact module and leaves subpath imports (like css) alone
-      '@mantine/core$': path.resolve('./node_modules/@mantine/core/cjs/index.cjs'),
-      '@mantine/hooks$': path.resolve('./node_modules/@mantine/hooks/cjs/index.cjs'),
     };
 
     if (!isServer) {

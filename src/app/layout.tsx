@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { headers } from "next/headers";
+import prisma from "@/lib/prisma";
 
 // ── Backend shell imports ─────────────────────────────────────────────────
 import AuthProvider from "@/components/providers/SessionProvider";
@@ -83,11 +84,35 @@ export default async function RootLayout({
   }
 
   // ── Public site layout ─────────────────────────────────────────────────
+  const siteId = process.env.NEXT_PUBLIC_SITE_ID || "ahealthplace";
+  let primaryColor = "#0d9488";
+  let secondaryColor = "#0ea5e9";
+  let accentColor = "#10b981";
+
+  try {
+    const settings = await prisma.globalSettings.findFirst({
+      where: { siteId },
+      select: { websiteSettings: true }
+    });
+    const ws = (settings?.websiteSettings as any) || {};
+    if (ws.primaryColor) primaryColor = ws.primaryColor;
+    if (ws.secondaryColor) secondaryColor = ws.secondaryColor;
+    if (ws.accentColor) accentColor = ws.accentColor;
+  } catch (err) {
+    console.error("Failed to load brand colors in RootLayout:", err);
+  }
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
+        style={{
+          ['--primary' as any]: primaryColor,
+          ['--primary-dark' as any]: `color-mix(in srgb, ${primaryColor} 85%, black)`,
+          ['--secondary' as any]: secondaryColor,
+          ['--accent' as any]: accentColor,
+        }}
       >
         <AuthProvider>
           <ReduxProvider>

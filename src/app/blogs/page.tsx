@@ -546,7 +546,7 @@ const BlogsPage: React.FC<{ pagePath?: string }> = ({ pagePath }) => {
                     {blogs.slice(0, 4).map((blog) => (
                       <li key={blog.blog_id} className="flex items-start space-x-4">
                         <img
-                          src={blog.blog_feature_image}
+                          src={blog.blog_feature_image || 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=150&q=80'}
                           alt={blog.blog_title}
                           className="w-12 h-12 rounded object-cover"
                         />

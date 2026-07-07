@@ -34,13 +34,12 @@ export default function TestimonialsPage() {
   const fetchTestimonials = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${backendUrl}/api/testimonials/public`, {
-        headers: { 'x-api-key': apiKey },
+      const res = await fetch('/api/testimonials', {
+        cache: 'no-store'
       });
       const data = await res.json();
-      if (data.success) {
-        setTestimonials(data.testimonials || []);
-      }
+      const list = data?.data?.testimonials || data?.testimonials || [];
+      setTestimonials(list);
     } catch (err) {
       console.error('Error fetching testimonials:', err);
     } finally {
@@ -58,18 +57,18 @@ export default function TestimonialsPage() {
     setSuccessMsg('');
     setErrorMsg('');
     try {
-      const res = await fetch(`${backendUrl}/api/testimonials/public`, {
+      const res = await fetch('/api/testimonials', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': apiKey,
         },
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (data.success) {
-        setSuccessMsg('Thank you! Your testimonial has been submitted and is pending review.');
+      if (res.ok) {
+        setSuccessMsg('Thank you! Your review has been submitted and is now live.');
         setForm({ clientName: '', rating: 5, content: '', role: '', company: '' });
+        fetchTestimonials();
       } else {
         setErrorMsg(data.error || 'Failed to submit testimonial.');
       }

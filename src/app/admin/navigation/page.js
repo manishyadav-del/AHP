@@ -25,6 +25,27 @@ export default async function NavigationPage() {
     orderBy: { title: "asc" }
   });
 
+  // Fetch Legal compliance pages
+  const legalPages = await prisma.legalPage.findMany({
+    where: { siteId: site.id, deletedAt: null },
+    select: { title: true, type: true },
+    orderBy: { title: "asc" }
+  });
+
+  const formattedLegalPages = legalPages.map((p) => {
+    let slug = `/${p.type}`;
+    if (p.type === "privacy") slug = "/privacy-policy";
+    else if (p.type === "terms") slug = "/terms-and-conditions";
+    else if (p.type === "cookies") slug = "/cookie-policy";
+    else if (p.type === "refund") slug = "/refund-policy";
+    return {
+      title: `Legal: ${p.title}`,
+      slug,
+    };
+  });
+
+  const combinedPages = [...pages, ...formattedLegalPages];
+
   const settings = await prisma.globalSettings.findUnique({
     where: { siteId: site.id },
     select: { navigation: true }
@@ -44,7 +65,7 @@ export default async function NavigationPage() {
       <NavigationEditor
         siteId={site.id}
         initialNavigation={JSON.parse(JSON.stringify(initialNavigation))}
-        availablePages={JSON.parse(JSON.stringify(pages))}
+        availablePages={JSON.parse(JSON.stringify(combinedPages))}
       />
     </div>
   );

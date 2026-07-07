@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getSiteId } from "@/lib/siteGuard";
 import { apiSuccess } from "@/core/errors";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request) {
   try {
     let siteId;

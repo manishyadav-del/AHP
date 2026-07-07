@@ -8,5 +8,5 @@ export function getSiteId(req) {
     }
   }
   // Fallback to environment variable (for SDK/external API calls)
-  return process.env.NEXT_PUBLIC_SITE_ID || process.env.SITE_ID || "infinium";
+  return process.env.NEXT_PUBLIC_SITE_ID || process.env.SITE_ID || "cmr4ov7l60002uqkwt9s29udq";
 }

@@ -18,8 +18,8 @@ export async function sendMail({ to, subject, body }: SendMailOptions): Promise<
 
   // Validate that the required env vars are present
   if (!EMAIL_USER || !EMAIL_PASSWORD) {
-    console.error('❌ EMAIL_USER and EMAIL_PASS must be set in environment variables.');
-    throw new Error('Email credentials are not configured.');
+    console.warn('⚠️ SMTP email sending skipped: EMAIL_USER and EMAIL_PASS environment variables are not configured in .env.');
+    return;
   }
 
   if (!transporter) {

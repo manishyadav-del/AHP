@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Sidebar from "@/components/dashboard/Sidebar";
-import Topbar from "@/components/dashboard/Topbar";
+import dynamic from "next/dynamic";
+
+const Sidebar = dynamic(() => import("@/components/dashboard/Sidebar"), { ssr: false });
+const Topbar = dynamic(() => import("@/components/dashboard/Topbar"), { ssr: false });
 
 export default function DashboardLayout({ children, siteId, sites = [] }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);

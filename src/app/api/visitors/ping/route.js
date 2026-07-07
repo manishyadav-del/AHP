@@ -4,7 +4,15 @@ import { handleApiError, apiSuccess } from "@/core/errors";
 
 export async function POST(req) {
   try {
-    const body = await req.json();
+    let body = {};
+    try {
+      const text = await req.text();
+      if (text) {
+        body = JSON.parse(text);
+      }
+    } catch (e) {
+      console.warn("Failed to parse visitor ping payload JSON:", e.message);
+    }
     const { siteId, visitorId, pageViewed, location, deviceInfo, trafficSource, duration } = body;
 
     if (!siteId || !visitorId || !pageViewed) {

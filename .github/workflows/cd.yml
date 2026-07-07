@@ -20,9 +20,12 @@ jobs:
     - name: Delete old container
       run: sudo docker rm -f ahealthplace-website-container || true
 
+    - name: Ensure plaintiff network exists
+      run: sudo docker network inspect plaintiff-network >/dev/null 2>&1 || sudo docker network create plaintiff-network
+
     - name: Run Docker Container
       run: |
-       sudo docker run -d -p 3001:3000 --name ahealthplace-website-container \
+       sudo docker run -d -p 3001:3000 --name ahealthplace-website-container --network plaintiff-network \
         -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
         -e NEXTAUTH_URL="${{ secrets.NEXTAUTH_URL }}" \
         -e NEXTAUTH_SECRET="${{ secrets.NEXTAUTH_SECRET }}" \

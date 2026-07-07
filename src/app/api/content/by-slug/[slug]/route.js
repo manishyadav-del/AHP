@@ -107,12 +107,22 @@ export async function GET(req, { params }) {
             orderBy: { sortOrder: "asc" },
           });
         } else if (type === "BLOGS") {
+          const categorySlug = content.categorySlug || undefined;
           content.items = await prisma.post.findMany({
             where: {
               siteId,
               status: "PUBLISHED",
               deletedAt: null,
               publishedAt: { lte: new Date() },
+              ...(categorySlug
+                ? {
+                    categories: {
+                      some: {
+                        slug: categorySlug,
+                      },
+                    },
+                  }
+                : {}),
             },
             orderBy: { publishedAt: "desc" },
             take: content.maxItems || 6,
