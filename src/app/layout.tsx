@@ -47,6 +47,7 @@ export const viewport = {
 function isAdminPath(pathname: string): boolean {
   return (
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/dashboard") ||
     pathname.startsWith("/crm") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/forgot-password") ||

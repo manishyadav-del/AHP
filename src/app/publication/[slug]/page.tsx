@@ -18,6 +18,8 @@ interface Magazine {
   magazine_timestamp: string; // ISO string
   MagCloudLink: string;
   status: number;
+  pdf_url?: string;
+  featured_articles?: string;
 }
 
 const MagazineDetailPage = () => {
@@ -57,11 +59,13 @@ const MagazineDetailPage = () => {
         {/* Cover Image */}
         <div className="w-full md:w-1/4 shadow border-1 rounded overflow-hidden relative">
 
-           <Image
-            src={magazine.magazine_cover_image}
+           <img
+            src={magazine.magazine_cover_image || "/Logo-Main.png"}
             alt={magazine.magazine_title}
-            fill
-            className="object-cover shadow"
+            className="w-full h-full object-cover shadow"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = "/Logo-Main.png";
+            }}
           />
           <div className="p-0">
           <a
@@ -91,24 +95,54 @@ const MagazineDetailPage = () => {
         </div>
       </div>
 
-      {/* Embedded PDF Preview */}
-      {magazine.MagCloudLink ? (
-        <div className="w-full aspect-[3/2] rounded shadow overflow-hidden">
+      {/* Embedded PDF Preview / MagCloud link Section */}
+      {magazine.pdf_url ? (
+        <div className="w-full aspect-[3/2] rounded-2xl shadow-md overflow-hidden border border-slate-200 bg-slate-50">
           <iframe
-            src={magazine.MagCloudLink}
+            src={
+              magazine.pdf_url.startsWith('http')
+                ? `https://docs.google.com/gview?url=${encodeURIComponent(magazine.pdf_url)}&embedded=true`
+                : magazine.pdf_url
+            }
             title="Magazine PDF"
             className="w-full h-full"
             frameBorder="0"
             allowFullScreen
           ></iframe>
         </div>
+      ) : magazine.MagCloudLink ? (
+        <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center space-y-4">
+          <h3 className="text-xl font-bold text-red-800">Available on MagCloud</h3>
+          <p className="text-sm text-red-600 max-w-lg mx-auto">
+            You can read this magazine issue and buy print or digital copies directly on MagCloud.
+          </p>
+          <a
+            href={magazine.MagCloudLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition shadow-md"
+          >
+            Open on MagCloud ↗
+          </a>
+        </div>
       ) : (
-        <div className="border p-6 text-center text-gray-600">No Content Available</div>
+        <div className="border border-slate-200 rounded-2xl p-12 text-center text-gray-500 bg-slate-50">
+          <p className="text-sm">No PDF preview or link available for this issue.</p>
+        </div>
       )}
 
       {/* Featured Articles Section */}
       <h2 className="text-2xl font-bold mt-12 mb-4">Featured Articles</h2>
-      <div className="border p-6 text-center text-gray-500">No Content Available</div>
+      {magazine.featured_articles ? (
+        <div 
+          className="prose max-w-none text-gray-800 bg-slate-50 border border-slate-100 rounded-2xl p-6 shadow-xs"
+          dangerouslySetInnerHTML={{ __html: magazine.featured_articles }}
+        />
+      ) : (
+        <div className="border border-slate-200 rounded-2xl p-8 text-center text-gray-400 bg-slate-50 text-sm">
+          No featured articles listed for this issue.
+        </div>
+      )}
     </div>
   );
 };

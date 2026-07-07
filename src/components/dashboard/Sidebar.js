@@ -35,6 +35,7 @@ import {
   ChevronDown,
   ChevronRight,
   Globe,
+  BookOpen,
 } from "lucide-react";
 
 const ROLE_LEVEL = {
@@ -189,6 +190,12 @@ const sections = [
         href: "/admin/blogs",
         label: "Blogs",
         icon: Newspaper,
+        minRole: "AUTHOR",
+      },
+      {
+        href: "/dashboard/magazines",
+        label: "Magazines",
+        icon: BookOpen,
         minRole: "AUTHOR",
       },
       {

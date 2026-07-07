@@ -6,6 +6,7 @@ export const CtaConfigSchema = z.object({
       text: z.string().optional(),
       link: z.string().optional(),
     })
+    .passthrough()
     .optional(),
 
   floatingButtons: z
@@ -14,7 +15,8 @@ export const CtaConfigSchema = z.object({
         id: z.string(),
         label: z.string(),
         link: z.string().optional(),
-      }),
+      })
+      .passthrough()
     )
     .optional(),
 
@@ -24,7 +26,8 @@ export const CtaConfigSchema = z.object({
         id: z.string(),
         title: z.string(),
         body: z.string().optional(),
-      }),
+      })
+      .passthrough()
     )
     .optional(),
-});
+}).passthrough();

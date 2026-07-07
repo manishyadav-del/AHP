@@ -40,7 +40,37 @@ export class MediaService extends BaseService {
       }
     }
 
-    const result = await this.uploadToCloudinary(buffer, fileName, `site-${siteId}`);
+    let result;
+    const isCloudinaryConfigured = !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+
+    if (isCloudinaryConfigured) {
+      result = await this.uploadToCloudinary(buffer, fileName, `site-${siteId}`);
+    } else {
+      // Local fallback
+      const fs = await import("fs");
+      const path = await import("path");
+      
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      const fileExt = path.extname(fileName) || "";
+      const baseName = path.basename(fileName, fileExt).replace(/[^a-zA-Z0-9]/g, "-");
+      const uniqueFileName = `${baseName}-${Date.now()}${fileExt}`;
+      const filePath = path.join(uploadDir, uniqueFileName);
+
+      fs.writeFileSync(filePath, buffer);
+
+      result = {
+        public_id: `local-${uniqueFileName}`,
+        secure_url: `/uploads/${uniqueFileName}`,
+        format: fileExt.replace(".", "") || "bin",
+        bytes: buffer.length,
+        width: null,
+        height: null
+      };
+    }
 
     const media = await mediaRepository.create(siteId, {
       fileName,
@@ -68,10 +98,24 @@ export class MediaService extends BaseService {
       throw new NotFoundError("Media");
     }
 
-    try {
-      await cloudinary.uploader.destroy(media.publicId);
-    } catch (err) {
-      console.warn("Cloudinary file deletion warning:", err.message);
+    if (media.publicId.startsWith("local-")) {
+      try {
+        const fs = await import("fs");
+        const path = await import("path");
+        const filename = media.publicId.replace("local-", "");
+        const filepath = path.join(process.cwd(), "public", "uploads", filename);
+        if (fs.existsSync(filepath)) {
+          fs.unlinkSync(filepath);
+        }
+      } catch (err) {
+        console.warn("Local file deletion warning:", err.message);
+      }
+    } else {
+      try {
+        await cloudinary.uploader.destroy(media.publicId);
+      } catch (err) {
+        console.warn("Cloudinary file deletion warning:", err.message);
+      }
     }
 
     await mediaRepository.delete(siteId, mediaId);
@@ -116,13 +160,51 @@ export class MediaService extends BaseService {
     const oldUrl = media.url;
     const oldSecureUrl = media.secureUrl;
 
-    try {
-      await cloudinary.uploader.destroy(media.publicId);
-    } catch (err) {
-      console.warn("Cloudinary replace deletion warning:", err.message);
-    }
+    let result;
+    const isCloudinaryConfigured = !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
 
-    const result = await this.uploadToCloudinary(buffer, fileName, `site-${siteId}`);
+    if (isCloudinaryConfigured) {
+      try {
+        await cloudinary.uploader.destroy(media.publicId);
+      } catch (err) {
+        console.warn("Cloudinary replace deletion warning:", err.message);
+      }
+      result = await this.uploadToCloudinary(buffer, fileName, `site-${siteId}`);
+    } else {
+      // Local fallback
+      const fs = await import("fs");
+      const path = await import("path");
+      
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      // Delete old local file
+      if (media.publicId.startsWith("local-")) {
+        const oldFilename = media.publicId.replace("local-", "");
+        const oldPath = path.join(uploadDir, oldFilename);
+        if (fs.existsSync(oldPath)) {
+          try { fs.unlinkSync(oldPath); } catch {}
+        }
+      }
+
+      const fileExt = path.extname(fileName) || "";
+      const baseName = path.basename(fileName, fileExt).replace(/[^a-zA-Z0-9]/g, "-");
+      const uniqueFileName = `${baseName}-${Date.now()}${fileExt}`;
+      const filePath = path.join(uploadDir, uniqueFileName);
+
+      fs.writeFileSync(filePath, buffer);
+
+      result = {
+        public_id: `local-${uniqueFileName}`,
+        secure_url: `/uploads/${uniqueFileName}`,
+        format: fileExt.replace(".", "") || "bin",
+        bytes: buffer.length,
+        width: null,
+        height: null
+      };
+    }
 
     const updated = await mediaRepository.update(siteId, mediaId, {
       fileName,

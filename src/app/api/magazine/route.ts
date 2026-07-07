@@ -68,9 +68,20 @@ export async function POST(req: Request) {
 
 export async function GET() {
   try {
-    const [rows] = await pool.query('SELECT * FROM magazines ORDER BY magazine_date DESC');
+    // Fetch all published magazines — if status column doesn't exist yet, fall back to all rows
+    let rows: any[] = [];
+    try {
+      const [result]: any = await pool.query(
+        `SELECT * FROM magazines WHERE status = 'PUBLISHED' OR status IS NULL ORDER BY magazine_date DESC`
+      );
+      rows = result || [];
+    } catch {
+      // status column may not exist; fall back to fetching all
+      const [result]: any = await pool.query('SELECT * FROM magazines ORDER BY magazine_date DESC');
+      rows = result || [];
+    }
     return NextResponse.json(rows);
   } catch (error) {
-    return NextResponse.json({error: 'Missing required fields'}, { status: 500 });
+    return NextResponse.json({error: 'Failed to fetch magazines'}, { status: 500 });
   }
 }
